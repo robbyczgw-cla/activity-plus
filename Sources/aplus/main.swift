@@ -11,6 +11,17 @@ import Foundation
 let arguments = Set(CommandLine.arguments.dropFirst())
 // `aplus mcp`: Model Context Protocol server on stdin/stdout for Claude, Codex & co.
 if arguments.contains("mcp") { MCPServer.run() }
+if arguments.contains("--usb") {
+    let topology = USBTopology.read()
+    let upsDevices = UPSSampler.sample()
+    print(USBTopology.formatCLI(topology, includeInternal: arguments.contains("--all")))
+    let upsText = UPSSampler.formatCLI(upsDevices)
+    if !upsText.isEmpty {
+        print("")
+        print(upsText)
+    }
+    exit(0)
+}
 let sampler = SystemSampler()
 if arguments.contains("--speedtest") {
     // 1 GB sequential write + read on the startup disk, page cache bypassed.

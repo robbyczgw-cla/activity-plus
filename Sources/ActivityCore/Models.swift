@@ -295,6 +295,8 @@ public struct SystemSnapshot: Sendable {
     public var network = NetworkStats()
     public var gpu: GPUStats?
     public var battery: BatteryStats?
+    /// Connected external USB/HID UPS devices, separate from the internal MacBook battery.
+    public var ups: [UPSStatus] = []
     public var sensors = SensorStats()
     /// CPU/GPU frequencies and GPU/ANE power (Apple silicon, IOReport).
     public var chip = ChipPower()

@@ -62,6 +62,12 @@ enum MCPTools {
         MCPServer.tool("privacy_indicators",
                        "Read-only. Which apps use the microphone right now and whether a camera is running (the orange and green menu bar dots). The camera app is a guess because macOS does not say which app uses it. Never opens the microphone or camera.",
                        [:]),
+        MCPServer.tool("usb_topology",
+                       "Read-only. Connected USB and Thunderbolt buses, hubs, docks and devices as a tree, with vendor, protocol, negotiated link speed, bus current draw (mA) and slow-link bottleneck warnings. Omits internal Apple controllers and built-in hardware by default unless include_internal=true.",
+                       ["include_internal": ["type": "boolean", "default": false, "description": "Include empty built-in buses and internal Apple devices."]]),
+        MCPServer.tool("ups_status",
+                       "Read-only. External USB/HID uninterruptible power supplies (UPS), kept separate from the Mac's internal battery: AC or battery state, charge percent, charging flag, time to empty/full, load percent, output watts and voltage when reported.",
+                       [:]),
     ]
 
     // MARK: Dispatch
@@ -80,6 +86,8 @@ enum MCPTools {
         case "security_status": return securityStatus()
         case "backup_status": return backupStatus()
         case "privacy_indicators": return privacyIndicators()
+        case "usb_topology": return usbTopology(args)
+        case "ups_status": return upsStatus()
         default: return nil
         }
     }
@@ -456,6 +464,76 @@ enum MCPTools {
             "microphone_in_use": !microphone.isEmpty, "microphone_apps": microphone.map(client),
             "camera_in_use": !cameras.isEmpty, "cameras_running": cameras, "camera_probable_apps": guess.map(client),
             "note": "macOS does not say which app uses the camera; camera_probable_apps is a guess (apps using the microphone, or the one known camera app that is running) and may be empty.",
+        ] as [String: Any]
+    }
+
+    // MARK: usb_topology
+
+    private static func usbTopology(_ args: [String: Any]) -> Any {
+        let includeInternal = args["include_internal"] as? Bool ?? false
+        let snapshot = USBTopology.read()
+        let buses = snapshot.filtered(includeInternal: includeInternal)
+        return [
+            "available": true,
+            "include_internal": includeInternal,
+            "usb_bus_count": snapshot.usbBusCount,
+            "thunderbolt_bus_count": snapshot.thunderboltBusCount,
+            "device_count": snapshot.deviceCount(includeInternal: includeInternal),
+            "bottleneck_count": snapshot.bottlenecks(includeInternal: includeInternal).count,
+            "buses": buses.map(usbNodeObject),
+        ] as [String: Any]
+    }
+
+    private static func usbNodeObject(_ node: USBTopology.Node) -> [String: Any] {
+        var object: [String: Any] = [
+            "name": node.name,
+            "kind": node.kind.rawValue,
+            "transport": node.transport.rawValue,
+            "protocol": node.protocolLabel,
+            "is_internal": node.isInternal,
+            "is_bottlenecked": node.isBottlenecked,
+            "children": node.children.map(usbNodeObject),
+        ]
+        if let vendor = node.vendor { object["vendor"] = vendor }
+        if let speed = node.linkSpeedMbps {
+            object["link_speed_mbps"] = speed
+            object["formatted_speed"] = USBTopology.formatSpeed(mbps: speed)
+        }
+        if let capable = node.capableProtocol { object["capable_protocol"] = capable }
+        if let reason = node.bottleneckReason { object["bottleneck_reason"] = reason }
+        if let current = node.currentDrawMA { object["current_draw_ma"] = current }
+        if let available = node.powerAvailableMA { object["power_available_ma"] = available }
+        if let location = node.locationID { object["location_id"] = location }
+        return object
+    }
+
+    // MARK: ups_status
+
+    private static func upsStatus() -> Any {
+        let devices = UPSSampler.sample()
+        return [
+            "available": true,
+            "connected": !devices.isEmpty,
+            "count": devices.count,
+            "devices": devices.map { ups -> [String: Any] in
+                var object: [String: Any] = [
+                    "id": ups.id,
+                    "name": ups.name,
+                    "power_state": ups.powerState.rawValue,
+                    "on_battery": ups.isOnBattery,
+                    "charge_percent": ups.chargePercent,
+                    "is_charging": ups.isCharging,
+                    "is_charged": ups.isCharged,
+                ]
+                if let transport = ups.transport { object["transport"] = transport }
+                if let mins = ups.timeToEmptyMinutes { object["time_to_empty_minutes"] = mins }
+                if let mins = ups.timeToFullMinutes { object["time_to_full_minutes"] = mins }
+                if let load = ups.loadPercent { object["load_percent"] = load }
+                if let watts = ups.outputWatts { object["output_watts"] = watts }
+                if let voltage = ups.voltage { object["voltage"] = voltage }
+                if let health = ups.batteryHealth { object["battery_health"] = health }
+                return object
+            },
         ] as [String: Any]
     }
 }

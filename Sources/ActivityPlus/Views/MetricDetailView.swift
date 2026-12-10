@@ -123,6 +123,7 @@ struct MetricDetailView: View {
             }
             SlowUSBNote()
             DrivesCard(drives: s.drives)
+            USBTopologyCard()
             SSDWearCard(drive: s.drives.first { $0.isInternal && $0.nvmeHealth != nil })
             SpeedTestCard()
         case .network:
