@@ -139,7 +139,8 @@ public final class LargeFilesScanner: @unchecked Sendable {
         cancelled = false
         lock.unlock()
 
-        let home = fileManager.homeDirectoryForCurrentUser.standardizedFileURL
+        let home = index.root.standardizedFileURL
+        let realHome = fileManager.homeDirectoryForCurrentUser.standardizedFileURL
         let downloads = home.appendingPathComponent("Downloads", isDirectory: true)
         var found: [String: CleanupCandidate] = [:]
         progress(0, "Home")
@@ -205,7 +206,7 @@ public final class LargeFilesScanner: @unchecked Sendable {
         }
         progress(0.9, "iOS Backups")
         if !isCancelled { scanIOSBackups(home: home, into: &found) }
-        if !isCancelled { scanDiskImageMounts(into: &found) }
+        if !isCancelled, home == realHome { scanDiskImageMounts(into: &found) }
         progress(1, "")
         return found.values.sorted { lhs, rhs in
             if lhs.bytes != rhs.bytes { return lhs.bytes > rhs.bytes }

@@ -46,12 +46,31 @@
 - Menu bar: combined item, automatically when items don't fit next to the notch
 - VPN drop alert; Neural Engine power where the Mac reports it
 
-## Next
-- [ ] Universal build (arm64 + x86_64) so Intel Macs can run it
-- [ ] Privileged helper: test in daily use (exact disk, energy and memory figures of root processes)
-- [ ] Test per-app volume, freeze detection and accessory batteries in daily use
-- [ ] CPU power: find a documented source (IOReport's CPU energy channels read 0 on macOS 27)
+**v0.3.1 (08.10.2026)**
+- Localized into German, French, Spanish, Italian, Portuguese (Brazil), Japanese and Simplified Chinese, with locale-formatted numbers
+
+**v0.4.0 (10.10.2026)**
+- Storage overhaul: Explore (home/drive size map with treemap and growth tracking), System Data breakdown, Clean up (safe trash flow, open apps protected), Biggest (live filter query), Duplicates (content hash)
+- Notch overlay & live hints on notched Macs
+- Why is it slow: app crash summaries, Spotlight indexing cost + rebuild, fan spin-ups, leftover startup items
+- Time Machine backup status & overdue alert, security checks (FileVault, SIP, Gatekeeper, firewall), mic/camera usage, Apple network quality test, pause/resume process, text size & density settings
+
+**v0.4.1 (10.10.2026)**
+- Menu bar visibility fixes across sleep, lock screen and full-screen apps; resizable Settings window; Homebrew `brew trust` note
+
+**v0.5.0 (28.10.2026)**
+- Other Macs and servers: read-only Mac sharing (Bonjour, 6-digit pairing code, Keychain tokens) and Linux/server monitoring via Prometheus `node_exporter`
+- Background diagnosis: 30-day slow moments with top causes, wakes while asleep from the power log, apps stopped by macOS from the system log, history markers
+- Scheduled Mac check-up (weekly / bi-weekly / monthly read-only report)
+- Wi-Fi channel scan around you, iCloud Drive sync status, desktop WidgetKit widgets, generic multi-cluster CPU topology, 19 read-only MCP tools, helper health ping
+
+## Next (v0.6)
 - [ ] Menu bar item for any single sensor from the sensor list
-- [ ] German localization of the app
-- [ ] Widgets (WidgetKit) and a Raycast extension on top of `aplus --json`
+- [ ] Live sleep assertions (which app is preventing sleep right now) and long-term battery health ledger (capacity in mAh, cycles, manufacture date over months)
+- [ ] Network data usage per Wi-Fi SSID and interface (today, 7 days, 30 days)
 - [ ] Remote view: optional local web dashboard (`aplus serve`)
+- [ ] USB and Thunderbolt topology (buses, hubs, ports, negotiated link speeds) and dedicated UPS status
+- [ ] Raycast extension on top of `aplus --json`
+- [ ] Universal build (arm64 + x86_64) so Intel Macs can run it
+- [ ] CPU power: find a documented source (IOReport's CPU energy channels read 0 on macOS 27)
+- [ ] Privileged helper & daily-use checks (per-app volume, freeze detection, accessory batteries)
