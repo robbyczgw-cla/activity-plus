@@ -433,9 +433,17 @@ final class BatterySampler {
     private static func optimizedChargingEngaged() -> Bool {
         let blob = IOPSCopyPowerSourcesInfo().takeRetainedValue()
         let sources = IOPSCopyPowerSourcesList(blob).takeRetainedValue() as Array
-        return sources.contains { source in
-            let info = IOPSGetPowerSourceDescription(blob, source)?.takeUnretainedValue() as? [String: Any]
-            return (info?["Optimized Battery Charging Engaged"] as? NSNumber)?.boolValue == true
+        let descriptions = sources.compactMap { source in
+            IOPSGetPowerSourceDescription(blob, source)?.takeUnretainedValue() as? [String: Any]
+        }
+        return optimizedChargingEngaged(in: descriptions)
+    }
+
+    /// Ignores external UPS entries so a USB UPS never alters internal battery state.
+    static func optimizedChargingEngaged(in descriptions: [[String: Any]]) -> Bool {
+        descriptions.contains { info in
+            if let type = info[kIOPSTypeKey] as? String, type == kIOPSUPSType { return false }
+            return (info["Optimized Battery Charging Engaged"] as? NSNumber)?.boolValue == true
         }
     }
 

@@ -31,6 +31,9 @@ struct BatteryView: View {
                         AppListView(metric: .energy, limit: 15)
                     }
                 }
+                if !monitor.snapshot.ups.isEmpty {
+                    UPSCard(devices: monitor.snapshot.ups)
+                }
                 if !services.accessories.isEmpty {
                     Card {
                         CardHeader(title: "Accessories", systemImage: "airpods", tint: .blue)
@@ -49,7 +52,7 @@ struct BatteryView: View {
                         }
                     }
                 }
-                if monitor.snapshot.battery == nil && services.accessories.isEmpty {
+                if monitor.snapshot.battery == nil && monitor.snapshot.ups.isEmpty && services.accessories.isEmpty {
                     ContentUnavailableView("No battery", systemImage: "powerplug", description: Text("This Mac runs on mains power."))
                 }
             }

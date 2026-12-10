@@ -69,8 +69,8 @@ struct ContentView: View {
         let hidden = Set(hiddenPages.split(separator: ",").map(String.init))
         return SidebarItem.pages.filter { page in
             guard page.section == section, !hidden.contains(page.key) else { return false }
-            // Battery only on Macs (or with accessories) that have one.
-            if page.item == .battery { return monitor.snapshot.battery != nil || !services.accessories.isEmpty }
+            // Battery only on Macs (or with a UPS or accessories) that have one.
+            if page.item == .battery { return monitor.snapshot.battery != nil || !monitor.snapshot.ups.isEmpty || !services.accessories.isEmpty }
             return true
         }
     }

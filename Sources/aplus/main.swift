@@ -16,6 +16,17 @@ if arguments.contains("mcp") { MCPServer.run() }
 if CommandLine.arguments.dropFirst().first == "serve" {
     ServeCommand.run(arguments: Array(CommandLine.arguments.dropFirst(2)))
 }
+if arguments.contains("--usb") {
+    let topology = USBTopology.read()
+    let upsDevices = UPSSampler.sample()
+    print(USBTopology.formatCLI(topology, includeInternal: arguments.contains("--all")))
+    let upsText = UPSSampler.formatCLI(upsDevices)
+    if !upsText.isEmpty {
+        print("")
+        print(upsText)
+    }
+    exit(0)
+}
 let sampler = SystemSampler()
 if arguments.contains("--speedtest") {
     // 1 GB sequential write + read on the startup disk, page cache bypassed.

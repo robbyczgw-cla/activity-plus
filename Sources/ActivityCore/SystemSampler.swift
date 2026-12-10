@@ -74,6 +74,7 @@ public final class SystemSampler: @unchecked Sendable {
         snapshot.disk = diskSampler.sample()
         snapshot.network = networkSampler.sample()
         snapshot.battery = batterySampler.sample()
+        snapshot.ups = UPSSampler.sample()
         tick += 1
         let visible = !options.background
         // Temperatures move slowly and reading ~60 HID sensors costs ~60 ms: every 5th sample is plenty.
