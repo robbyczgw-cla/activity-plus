@@ -37,6 +37,8 @@ struct LiveHistory: Sendable {
     var battery = Series()
     var power = Series()
     var cpuTemperature = Series()
+    /// Per-sensor sparklines, tracked only for sensors pinned to the menu bar.
+    var sensors = SensorHistoryBuffer()
     /// Per-app CPU and memory, keyed by AppGroup.id.
     var appCPU: [String: Series] = [:]
     var appMemory: [String: Series] = [:]
@@ -68,11 +70,29 @@ final class Monitor {
     var windowVisible = false { didSet { if windowVisible != oldValue { visibilityChanged() } } }
     var panelVisible = false { didSet { if panelVisible != oldValue { visibilityChanged() } } }
     var isVisible: Bool { windowVisible || panelVisible }
-    /// The full sensor list is only read while the Temperatures page is open.
-    var sensorListWanted = false {
-        didSet {
-            let sampler = sampler, wanted = sensorListWanted
-            queue.async { sampler.wantsSensorList = wanted }
+    /// The full sensor list is only read while the Temperatures page or Menu Bar sensor picker is open.
+    var sensorListWanted = false { didSet { syncSensorListWanted() } }
+    var sensorPickerWanted = false { didSet { syncSensorListWanted() } }
+    @ObservationIgnored private var trackedSensorIDs: Set<String> = []
+
+    private func syncSensorListWanted() {
+        let sampler = sampler, wanted = sensorListWanted || sensorPickerWanted
+        queue.async { sampler.wantsSensorList = wanted }
+    }
+
+    /// Populates `snapshot.sensorList` promptly when opening the Settings → Menu Bar sensor picker.
+    func refreshSensorListNow() {
+        guard Performance.sensors else { return }
+        let sampler = sampler
+        queue.async {
+            let list = sampler.sensorList()
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    if self.sensorPickerWanted || self.sensorListWanted {
+                        self.snapshot.sensorList = list
+                    }
+                }
+            }
         }
     }
     /// A recording session wants every sample, also with no window open.
@@ -96,8 +116,13 @@ final class Monitor {
         options.drives = Performance.drives
         options.networkDetails = Performance.networkDetails
         options.background = !isVisible
-        let modules = Set(MenuBarItemStore.load().map(\.module))
-        options.sensorsInBackground = !modules.isDisjoint(with: [.temperature, .fans])
+        let items = MenuBarItemStore.load()
+        let modules = Set(items.map(\.module))
+        let sensorIDs = MenuBarItemStore.pinnedSensorIDs(from: items)
+        trackedSensorIDs = sensorIDs
+        history.sensors.prune(keeping: sensorIDs)
+        options.sensorsInBackground = !modules.isDisjoint(with: [.temperature, .fans, .sensor])
+        options.trackedSensorIDs = sensorIDs
         let sampler = sampler
         queue.async { sampler.options = options }
     }
@@ -177,6 +202,7 @@ final class Monitor {
         }
 
         if let temperature = snapshot.sensors.cpuTemperature { history.cpuTemperature.append(temperature) }
+        history.sensors.record(snapshot.sensorList, tracking: trackedSensorIDs)
 
         let live = Set(snapshot.apps.map(\.id))
         for app in snapshot.apps {

@@ -16,6 +16,8 @@ struct ModuleReading {
     /// Battery only: charging (bolt) or on the adapter without charging (plug), like the macOS battery icon.
     enum Power { case none, charging, pluggedIn }
     var power: Power = .none
+    /// Optional module-specific symbol override (e.g., thermometer/fan/bolt for a single sensor).
+    var symbol: String?
     /// For "hide below": the value in percent of its scale.
     var percentOfScale: Double { (level ?? 1) * 100 }
 
@@ -121,6 +123,15 @@ struct ModuleReading {
                     return "\(city.prefix(3).uppercased()) \(formatter.string(from: now))"
                 }.joined(separator: "  ")
             }
+        case .sensor:
+            let reading = MenuBarSensor.find(id: config.sensorID, in: s.sensorList)
+            r.text = MenuBarSensor.formatCompact(reading, decimals: config.showDecimals)
+            r.series = h.sensors.values(for: config.sensorID)
+            if let reading {
+                r.level = MenuBarSensor.level(for: reading, fans: s.sensors.fans)
+                r.seriesMax = MenuBarSensor.seriesMax(for: reading, fans: s.sensors.fans)
+                r.symbol = MenuBarSensor.systemImage(for: reading.kind)
+            }
         }
         return r
     }
@@ -135,6 +146,7 @@ struct MenuBarWidget: View {
     var showWarning = false
 
     private var monochrome: Bool { config.colorMode == .monochrome }
+    private var iconName: String { reading.symbol ?? config.module.systemImage }
 
     /// Level-based or fixed accent; batteries are inverted (low = red).
     private var accent: Color {
@@ -154,7 +166,7 @@ struct MenuBarWidget: View {
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 12)).foregroundStyle(monochrome ? ink : .orange)
             }
             if config.showIcon && ![.icon, .battery].contains(config.style) {
-                Image(systemName: config.module.systemImage)
+                Image(systemName: iconName)
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(ink.opacity(0.85))
             }
@@ -176,7 +188,7 @@ struct MenuBarWidget: View {
     @ViewBuilder private var content: some View {
         switch config.style {
         case .icon:
-            Image(systemName: showWarning ? "exclamationmark.triangle.fill" : config.module.systemImage)
+            Image(systemName: showWarning ? "exclamationmark.triangle.fill" : iconName)
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(config.colorMode == .monochrome ? ink : accent)
         case .text:

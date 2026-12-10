@@ -66,6 +66,7 @@ final class SensorSampler {
     private var cachedSensors: [SensorReading]?
     private var sensorIndex: [String: Int] = [:]
     private var refreshQueue: [Refresh] = []
+    private var refreshSources: [String: Source] = [:]
     private var refreshCursor = 0
 
     private struct Refresh {
@@ -134,6 +135,7 @@ final class SensorSampler {
             }
             cachedSensors = readings
             sensorIndex = Dictionary(uniqueKeysWithValues: readings.enumerated().map { ($1.id, $0) })
+            for item in refreshQueue { refreshSources[item.id] = item.source }
             return readings
         }
         guard !refreshQueue.isEmpty else { return cachedSensors ?? [] }
@@ -149,6 +151,32 @@ final class SensorSampler {
             cachedSensors![index] = SensorReading(id: old.id, name: old.name, group: old.group, kind: old.kind, value: value)
         }
         return cachedSensors ?? []
+    }
+
+    /// Returns the currently cached full sensor list without polling.
+    func cachedList() -> [SensorReading] { cachedSensors ?? [] }
+
+    /// Refreshes specific sensor IDs in place inside `cachedSensors`.
+    func refresh(ids: Set<String>) {
+        guard !ids.isEmpty, cachedSensors != nil else { return }
+        for id in ids {
+            guard let source = refreshSources[id],
+                  let index = sensorIndex[id],
+                  let value = readSource(source)
+            else { continue }
+            let old = cachedSensors![index]
+            guard Self.plausible(value, kind: old.kind) else { continue }
+            cachedSensors![index] = SensorReading(id: old.id, name: old.name, group: old.group, kind: old.kind, value: value)
+        }
+    }
+
+    /// Fast path for pinned menu bar sensors: refreshes and returns only the requested IDs.
+    func readings(for ids: Set<String>) -> [SensorReading] {
+        guard !ids.isEmpty else { return [] }
+        if cachedSensors == nil { _ = allSensors() }
+        refresh(ids: ids)
+        guard let cachedSensors else { return [] }
+        return ids.compactMap { sensorIndex[$0].map { cachedSensors[$0] } }
     }
 
     private func readSource(_ source: Source) -> Double? {
@@ -339,6 +367,7 @@ final class SensorSampler {
             let label = Self.hidLabel(product, kind: kind)
             if kind != .temperature && value == 0 {
                 idleHID.append(SensorReading(id: id, name: label.name, group: label.group, kind: kind, value: 0))
+                refreshSources[id] = .hid(slot: slot, index: index, eventType: eventType)
                 continue
             }
             readings.append(SensorReading(id: id, name: label.name, group: label.group, kind: kind, value: value))
@@ -593,6 +622,7 @@ final class SensorSampler {
             let idle = watched.kind != .temperature && value == 0
             if partitioning && idle {
                 idleSMC.append(reading)
+                refreshSources[watched.key] = .smc(key: watched.key, size: watched.size, type: watched.type)
             } else {
                 if partitioning {
                     live.append(watched)

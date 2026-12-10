@@ -5,7 +5,7 @@ import SwiftUI
 /// One user-defined item in the menu bar. Any number of them, each with its own module and look.
 struct MenuBarItemConfig: Codable, Identifiable, Hashable {
     enum Module: String, Codable, CaseIterable, Identifiable {
-        case status, cpu, memory, gpu, disk, network, temperature, fans, battery, power, clock
+        case status, cpu, memory, gpu, disk, network, temperature, fans, battery, power, clock, sensor
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -20,6 +20,7 @@ struct MenuBarItemConfig: Codable, Identifiable, Hashable {
             case .battery: String(localized: "Battery")
             case .power: String(localized: "Power draw")
             case .clock: String(localized: "Clock")
+            case .sensor: String(localized: "Sensor")
             }
         }
         var shortLabel: String {
@@ -35,6 +36,7 @@ struct MenuBarItemConfig: Codable, Identifiable, Hashable {
             case .battery: String(localized: "BAT")
             case .power: String(localized: "PWR")
             case .clock: ""
+            case .sensor: String(localized: "SNS")
             }
         }
         var systemImage: String {
@@ -50,6 +52,7 @@ struct MenuBarItemConfig: Codable, Identifiable, Hashable {
             case .battery: "battery.75percent"
             case .power: "bolt"
             case .clock: "clock"
+            case .sensor: "gauge.medium"
             }
         }
         /// Which looks make sense for this module.
@@ -63,12 +66,13 @@ struct MenuBarItemConfig: Codable, Identifiable, Hashable {
             case .fans: [.text, .labeled, .gauge, .dot, .icon]
             case .battery: [.battery, .text, .labeled, .ring, .line, .dot, .icon]
             case .clock: [.text, .labeled]
+            case .sensor: [.text, .labeled, .line, .bars, .dot, .icon]
             }
         }
         /// The panel tab a click opens.
         var panelTab: MenuBarPanel.Tab {
             switch self {
-            case .cpu, .temperature, .fans: .cpu
+            case .cpu, .temperature, .fans, .sensor: .cpu
             case .memory: .memory
             case .gpu: .gpu
             case .disk: .disk
@@ -148,13 +152,16 @@ struct MenuBarItemConfig: Codable, Identifiable, Hashable {
     var showIcon = false
     /// Battery: while charging or discharging, show watts ("+18 W") instead of the percentage.
     var batteryShowsPower = false
+    /// Sensor: stable `SensorReading.id` and cached display name for a single hardware sensor.
+    var sensorID: String?
+    var sensorLabel: String?
 
     init(module: Module, style: Style) {
         self.module = module
         self.style = style
     }
 
-    var label: String { customLabel.isEmpty ? module.shortLabel : customLabel }
+    var label: String { customLabel.isEmpty ? defaultLabel : customLabel }
 
     static let defaults: [MenuBarItemConfig] = [MenuBarItemConfig(module: .cpu, style: .text)]
 
@@ -176,6 +183,8 @@ struct MenuBarItemConfig: Codable, Identifiable, Hashable {
         hideBelowPercent = (try? c.decode(Double.self, forKey: .hideBelowPercent)) ?? 0
         showIcon = (try? c.decode(Bool.self, forKey: .showIcon)) ?? false
         batteryShowsPower = (try? c.decode(Bool.self, forKey: .batteryShowsPower)) ?? false
+        sensorID = try? c.decode(String.self, forKey: .sensorID)
+        sensorLabel = try? c.decode(String.self, forKey: .sensorLabel)
     }
 
     /// A good first look when a module is switched on from the quick menu.

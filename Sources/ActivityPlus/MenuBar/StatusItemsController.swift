@@ -125,7 +125,7 @@ final class StatusItemsController: NSObject, NSPopoverDelegate {
                 button.action = #selector(clicked(_:))
                 button.sendAction(on: [.leftMouseUp, .rightMouseUp])
                 button.imagePosition = .imageOnly
-                button.toolTip = "Activity+ · \(config.module.title)"
+                button.toolTip = "Activity+ · \(config.displayTitle)"
             }
             entries.insert((config, item), at: 0)
         }
@@ -369,7 +369,7 @@ final class StatusItemsController: NSObject, NSPopoverDelegate {
         let header = NSMenuItem(title: "Show in Menu Bar", action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
-        for module in MenuBarItemConfig.Module.allCases where module != .status {
+        for module in MenuBarItemConfig.Module.allCases where module != .status && module != .sensor {
             let entry = NSMenuItem(title: module.title, action: #selector(toggleModule(_:)), keyEquivalent: "")
             entry.target = self
             entry.representedObject = module.rawValue
@@ -377,6 +377,7 @@ final class StatusItemsController: NSObject, NSPopoverDelegate {
             entry.image = NSImage(systemSymbolName: module.systemImage, accessibilityDescription: nil)
             menu.addItem(entry)
         }
+        addSensorsSubmenu(to: menu, configs: configs)
         let symbols = NSMenuItem(title: "Symbols Next to Values", action: #selector(toggleSymbols), keyEquivalent: "")
         symbols.target = self
         symbols.state = configs.contains(where: \.showIcon) ? .on : .off
