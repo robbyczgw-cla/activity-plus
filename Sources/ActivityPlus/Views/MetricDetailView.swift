@@ -146,6 +146,7 @@ struct MetricDetailView: View {
                     .frame(height: 150)
                 }
             }
+            NetworkUsageCard()
             WiFiScanCard()
             ConnectionQualityCard()
             NetworkQualityCard()

@@ -74,6 +74,9 @@ enum MCPTools {
         MCPServer.tool("battery_health_ledger",
                        "Read-only. Long-term battery health ledger: manufacture date and age, full vs design capacity (mAh), cycle count vs rated cycles, daily history rows, and 30/90/365-day health trends.",
                        [:]),
+        MCPServer.tool("network_usage",
+                       "Read-only. Network data usage (bytes received and sent) per Wi-Fi SSID and network interface over today, the last 7 days, or the last 30 days, plus daily totals from the app's history database. Never requests Location access.",
+                       ["range": MCPServer.enumSchema(["today", "7d", "30d"])]),
     ]
 
     // MARK: Dispatch
@@ -96,6 +99,7 @@ enum MCPTools {
         case "ups_status": return upsStatus()
         case "sleep_assertions": return sleepAssertions()
         case "battery_health_ledger": return batteryHealthLedger()
+        case "network_usage": return NetworkUsageCLI.mcpResult(args)
         default: return nil
         }
     }

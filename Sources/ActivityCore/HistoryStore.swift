@@ -82,6 +82,8 @@ public final class HistoryStore: @unchecked Sendable {
     let queue = DispatchQueue(label: "at.hifiteam.activityplus.history")
     /// Per-app totals of running recording sessions, keyed by session id (touched only on `queue`).
     var sessionAppTotals: [Int64: [String: SessionAppAccumulator]] = [:]
+    /// Buffered per-interface / per-SSID daily usage deltas (touched only on `queue`).
+    var networkUsage = NetworkUsageBuffer()
     public let url: URL
 
     // Accumulators (touched only on `queue`)
@@ -109,6 +111,7 @@ public final class HistoryStore: @unchecked Sendable {
         guard snapshot.interval > 0, snapshot.interval <= Self.maxSampleGap else { return }
         queue.async { [self] in
             minute.add(snapshot)
+            recordNetworkUsage(snapshot)
             windowSampleCount += 1
             if let battery = snapshot.battery, !battery.isPluggedIn { windowOnBattery += 1 }
             for app in snapshot.apps where app.cpuPercent > 0.2 || app.memory > 50_000_000
@@ -135,6 +138,7 @@ public final class HistoryStore: @unchecked Sendable {
         queue.sync {
             if minute.count > 0 { writeSystemRow(minute, at: Date()) }
             if !appWindow.isEmpty { writeAppRows(at: Date()) }
+            flushNetworkUsage()
             minute = Accumulator()
             appWindow = [:]
         }
@@ -148,6 +152,7 @@ public final class HistoryStore: @unchecked Sendable {
             exec("DELETE FROM pings WHERE ts < \(cutoff)")
             exec("DELETE FROM app_procs WHERE ts < \(cutoff)")
             pruneDiagnosis(before: cutoff)
+            pruneNetworkUsageOnQueue(keepDays: max(days, Self.defaultNetworkUsageRetentionDays))
         }
     }
 
@@ -398,6 +403,8 @@ public final class HistoryStore: @unchecked Sendable {
         queue.sync {
             exec("DELETE FROM system")
             exec("DELETE FROM apps")
+            exec("DELETE FROM network_usage_daily")
+            networkUsage = NetworkUsageBuffer()
             exec("VACUUM")
         }
     }
@@ -419,6 +426,7 @@ public final class HistoryStore: @unchecked Sendable {
         createProcessTable()
         createDiagnosisTables()
         createBatteryLedgerTable()
+        createNetworkUsageTable()
         exec("""
             CREATE TABLE IF NOT EXISTS apps (
                 ts INTEGER NOT NULL, app_id TEXT NOT NULL, name TEXT, bundle TEXT,

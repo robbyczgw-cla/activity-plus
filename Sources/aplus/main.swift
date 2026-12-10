@@ -27,6 +27,7 @@ if arguments.contains("--usb") {
     }
     exit(0)
 }
+if arguments.contains("--net-usage") { NetworkUsageCLI.run(arguments: CommandLine.arguments); exit(0) }
 let sampler = SystemSampler()
 if arguments.contains("--speedtest") {
     // 1 GB sequential write + read on the startup disk, page cache bypassed.

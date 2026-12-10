@@ -11,6 +11,7 @@ public final class SystemSampler: @unchecked Sendable {
     private let memorySampler = MemorySampler()
     private let diskSampler = DiskSampler()
     private let networkSampler = NetworkSampler()
+    private let networkUsageSampler = NetworkUsageSampler()
     private let processNetworkSampler = ProcessNetworkSampler()
     private let gpuSampler = GPUSampler()
     private let batterySampler = BatterySampler()
@@ -113,6 +114,7 @@ public final class SystemSampler: @unchecked Sendable {
         snapshot.interfaces = networkDetails?.interfaces ?? []
         snapshot.wifi = networkDetails?.wifi
         snapshot.gateway = networkDetails?.gateway
+        snapshot.networkUsageDeltas = networkUsageSampler.sample(at: now, interval: snapshot.interval, interfaces: snapshot.interfaces, wifi: snapshot.wifi, detailsUpdatedAt: networkDetails?.at)
 
         let gpu = gpuSampler.sample(perProcess: options.perProcessGPU)
         snapshot.gpu = gpu.stats

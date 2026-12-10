@@ -308,6 +308,8 @@ public struct SystemSnapshot: Sendable {
     public var interfaces: [NetworkInterfaceInfo] = []
     public var wifi: WiFiInfo?
     public var gateway: String?
+    /// Per-interface byte deltas since the previous sample (for daily data usage history).
+    public var networkUsageDeltas: [NetworkInterfaceDelta] = []
     public var apps: [AppGroup] = []
     public var processCount = 0
     /// Processes whose details the kernel would not give us (needs the privileged helper).
