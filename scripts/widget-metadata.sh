@@ -20,9 +20,12 @@ trap 'rm -rf "$WORK"' EXIT
 python3 -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))["constValueProtocols"]))' \
   "$TOOLCHAIN/usr/share/swift/SwiftConstantValues/AppIntents.json" > "$WORK/protocols.json"
 
+INCLUDE_FLAGS=(-I "$BIN" -I "$BIN/Modules")
+[[ -d ".build/$ARCH-apple-macosx/release" ]] && INCLUDE_FLAGS+=(-I ".build/$ARCH-apple-macosx/release")
+
 # Type-checking is enough to get the const values; the binary itself comes from swift build.
 xcrun swiftc -typecheck -wmo -parse-as-library -swift-version 5 -application-extension \
-  -module-name "$MODULE" -target "$ARCH-apple-macos15.0" -sdk "$SDK" -I "$BIN" -I "$BIN/Modules" \
+  -module-name "$MODULE" -target "$ARCH-apple-macos15.0" -sdk "$SDK" "${INCLUDE_FLAGS[@]}" \
   "${SOURCES[@]}" \
   -emit-const-values-path "$WORK/$MODULE.swiftconstvalues" \
   -Xfrontend -const-gather-protocols-file -Xfrontend "$WORK/protocols.json"

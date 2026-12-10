@@ -107,10 +107,13 @@ final class SensorSampler {
         stats.batteryTemperature = Self.average(readings.battery)
         if !appleSilicon {
             if stats.cpuTemperature == nil {
-                stats.cpuTemperature = Self.average([smcTemperature("TC0P"), smcTemperature("TC0D")].compactMap { $0 })
+                stats.cpuTemperature = Self.average(["TC0P", "TC0D", "TC0E", "TC0F", "TCAD"].compactMap { smcTemperature($0) })
             }
             if stats.gpuTemperature == nil {
-                stats.gpuTemperature = smcTemperature("TG0P")
+                stats.gpuTemperature = Self.average(["TG0P", "TG0D", "TGDD"].compactMap { smcTemperature($0) })
+            }
+            if stats.batteryTemperature == nil {
+                stats.batteryTemperature = Self.average(["TB0T", "TB1T", "TB2T"].compactMap { smcTemperature($0) })
             }
         }
         stats.fans = smcFans()
@@ -131,7 +134,9 @@ final class SensorSampler {
             for (index, fan) in smcFans().enumerated() {
                 let id = String(format: "F%dAc", index)
                 readings.append(SensorReading(id: id, name: fan.name, group: "Other", kind: .fan, value: fan.rpm))
-                refreshQueue.append(Refresh(id: id, source: .smc(key: id, size: 4, type: "flt ")))
+                // Intel Macs typically use 2-byte fpe2 for fan keys; Apple silicon / T2 use 4-byte flt.
+                let info = smcKeyInfo(id)
+                refreshQueue.append(Refresh(id: id, source: .smc(key: id, size: info?.size ?? 4, type: info?.type ?? "flt ")))
             }
             cachedSensors = readings
             sensorIndex = Dictionary(uniqueKeysWithValues: readings.enumerated().map { ($1.id, $0) })
@@ -436,8 +441,8 @@ final class SensorSampler {
 
     // MARK: AppleSMC
 
-    /// Classic 80-byte SMCKeyData_t. Layout matches the kernel user-client.
-    private struct SMCKeyData {
+    /// Classic 80-byte SMCKeyData_t. Layout matches the kernel user-client on arm64 and x86_64.
+    struct SMCKeyData {
         var key: UInt32 = 0
         var vers = Version()
         var pLimit = PLimit()
@@ -526,11 +531,10 @@ final class SensorSampler {
     }
 
     private func smcTemperature(_ key: String) -> Double? {
-        guard let reading = readSMC(key) else { return nil }
-        guard reading.type == "sp78", reading.data.count >= 2 else { return nil }
-        let raw = Int16(bitPattern: (UInt16(reading.data[0]) << 8) | UInt16(reading.data[1]))
-        let value = Double(raw) / 256
-        guard value > 0, value <= 130 else { return nil }
+        guard let reading = readSMC(key),
+              let value = Self.decodeSMC(type: reading.type, data: reading.data),
+              value > 0, value <= 130
+        else { return nil }
         return value
     }
 
@@ -552,11 +556,12 @@ final class SensorSampler {
         return Int(byte)
     }
 
-    private static func fanRPM(_ reading: (type: String, data: [UInt8])) -> Double? {
+    static func fanRPM(_ reading: (type: String, data: [UInt8])) -> Double? {
         switch reading.type {
         case "flt ":
             guard reading.data.count >= 4 else { return nil }
-            let value = reading.data.withUnsafeBytes { $0.load(as: Float.self) }
+            let bits = reading.data.withUnsafeBytes { UInt32(littleEndian: $0.loadUnaligned(as: UInt32.self)) }
+            let value = Float(bitPattern: bits)
             guard value.isFinite, value >= 0 else { return nil }
             return Double(value)
         case "fpe2":
@@ -680,11 +685,12 @@ final class SensorSampler {
         return Int(value)
     }
 
-    private static func decodeSMC(type: String, data: [UInt8]) -> Double? {
+    static func decodeSMC(type: String, data: [UInt8]) -> Double? {
         switch type {
         case "flt ":
             guard data.count >= 4 else { return nil }
-            let value = data.withUnsafeBytes { $0.load(as: Float.self) }
+            let bits = data.withUnsafeBytes { UInt32(littleEndian: $0.loadUnaligned(as: UInt32.self)) }
+            let value = Float(bitPattern: bits)
             guard value.isFinite else { return nil }
             return Double(value)
         case "sp78":

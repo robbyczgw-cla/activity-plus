@@ -6,9 +6,14 @@ enum Sys {
     /// Nanoseconds per mach tick. 1 on Intel, 125/3 on Apple silicon.
     static let nanosPerTick: Double = {
         var info = mach_timebase_info_data_t()
-        mach_timebase_info(&info)
-        return Double(info.numer) / Double(info.denom)
+        guard mach_timebase_info(&info) == KERN_SUCCESS else { return 1 }
+        return nanosPerTick(from: info)
     }()
+
+    static func nanosPerTick(from info: mach_timebase_info_data_t) -> Double {
+        guard info.denom > 0 else { return 1 }
+        return Double(info.numer) / Double(info.denom)
+    }
 
     static let pageSize = UInt64(vm_kernel_page_size)
 
