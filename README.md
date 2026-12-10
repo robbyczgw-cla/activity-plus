@@ -9,7 +9,7 @@
 
 <p align="center">
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-15172B">
-  <img alt="Apple silicon" src="https://img.shields.io/badge/Apple%20silicon-arm64-3E6BFF">
+  <img alt="Universal (Apple silicon + Intel)" src="https://img.shields.io/badge/Universal-Apple%20silicon%20%2B%20Intel-3E6BFF">
   <img alt="Notarized" src="https://img.shields.io/badge/notarized-Apple-26A862">
   <img alt="MIT" src="https://img.shields.io/badge/license-MIT-8B5CF6">
 </p>
@@ -22,14 +22,16 @@ Activity Monitor lists about 900 processes. Activity+ folds them into the 80 or 
 
 <p align="center"><img src="docs/media/fold.gif" alt="Processes folding into the apps they belong to" width="720"></p>
 
-## New in 0.5
+## New in 0.6
 
-- **Your other Macs and servers.** Pair a Mac with a six-digit code, or add a Linux server through its node_exporter address. Every machine shows up as a card with CPU, memory, disk and network. Read only.
-- **What happened while you were away.** Slow moments are kept with their causes, the sleep page shows how often the Mac woke up at night and why, and apps macOS stopped for using too much memory are listed.
-- **Mac check-up.** Once a week, a short list of what deserves a look. It only reports.
-- **Also new:** a Wi-Fi scan that shows how crowded your channel is, desktop widgets, iCloud Drive status, and 19 tools in the MCP server.
+- **Universal binary (Apple silicon & Intel).** Activity+ now builds and runs natively on both Apple silicon and Intel Macs on macOS 15 or later.
+- **Any sensor in the menu bar.** Pin any individual temperature, fan, power, voltage or current sensor straight from the sensor list or Settings → Menu Bar.
+- **Live sleep assertions & multi-year battery ledger.** See which app is keeping your Mac awake right now, and track battery manufacture date, age and capacity (mAh) across years.
+- **Data usage per Wi-Fi & interface.** Daily received/sent totals for Today, 7 days and 30 days, without double-counting VPN traffic.
+- **USB & Thunderbolt topology + UPS status.** Inspect connected hubs, docks, negotiated link speeds and external USB UPS units separately from the Mac's own battery.
+- **Local web dashboard & Raycast extension.** Run `aplus serve` for a read-only browser dashboard, use the new Raycast extension in `raycast/`, or connect AI agents to 24 read-only MCP tools.
 
-All changes are in the [release notes](docs/release-notes/v0.5.0.md).
+All changes are in the [release notes](docs/release-notes/v0.6.0.md).
 
 ## Download
 
@@ -44,7 +46,7 @@ brew install robbyczgw-cla/tap/activity-plus
 
 Homebrew only loads casks from taps you have trusted, hence the first line. This also puts the `aplus` command line tool on your path.
 
-Requires a Mac with Apple silicon and macOS 15 Sequoia or later. Developed and tested on an M1 Max. The app follows your Mac's language: English, German, French, Spanish, Italian, Portuguese (Brazil), Japanese or Simplified Chinese.
+Requires a Mac with Apple silicon or Intel and macOS 15 Sequoia or later. Developed and tested on Apple silicon (M1 Max & M4). The app follows your Mac's language: English, German, French, Spanish, Italian, Portuguese (Brazil), Japanese or Simplified Chinese.
 
 ## What it does
 
@@ -131,13 +133,13 @@ Anything that quits a process, stops a server, changes a startup item or moves f
 
 ## For AI agents
 
-`aplus mcp` is a read-only [Model Context Protocol](https://modelcontextprotocol.io) server with 19 tools: overview, top apps, an app's processes, diagnosis, dev servers, history and startup items; the storage map, what grew, System Data, clean-up candidates and duplicates (from the map Activity+ keeps, nothing is scanned or moved); crashes, Spotlight indexing, fan spin-ups and leftover background items; security, Time Machine backup and which app uses the microphone or camera. With Claude Code:
+`aplus mcp` is a read-only [Model Context Protocol](https://modelcontextprotocol.io) server with 24 tools: overview, top apps, an app's processes, diagnosis, dev servers, history and startup items; the storage map, what grew, System Data, clean-up candidates and duplicates (from the map Activity+ keeps, nothing is scanned or moved); crashes, Spotlight indexing, fan spin-ups and leftover background items; security, Time Machine backup, microphone/camera indicators, USB/Thunderbolt topology, UPS status, live sleep assertions, battery health ledger and network data usage. With Claude Code:
 
 ```bash
 claude mcp add activity-plus -- "/Applications/Activity+.app/Contents/Resources/aplus" mcp
 ```
 
-Then ask "why is my Mac slow?", "what is filling my disk?" or "which app keeps crashing?". The same binary prints a terminal view (`aplus`, `aplus --memory`) and JSON (`aplus --json`).
+Then ask "why is my Mac slow?", "what is filling my disk?" or "which app keeps crashing?". The same binary prints a terminal view (`aplus`, `aplus --memory`, `aplus --assertions`, `aplus --usb`, `aplus --net-usage`), JSON (`aplus --json`, also powering the [Raycast extension](raycast/README.md)), and an optional read-only local web dashboard (`aplus serve`).
 
 ## Privacy
 

@@ -64,13 +64,15 @@
 - Scheduled Mac check-up (weekly / bi-weekly / monthly read-only report)
 - Wi-Fi channel scan around you, iCloud Drive sync status, desktop WidgetKit widgets, generic multi-cluster CPU topology, 19 read-only MCP tools, helper health ping
 
-## Next (v0.6)
-- [x] Menu bar item for any single sensor from the sensor list
-- [x] Live sleep assertions (which app is preventing sleep right now) and long-term battery health ledger (capacity in mAh, cycles, manufacture date over months)
-- [x] Network data usage per Wi-Fi SSID and interface (today, 7 days, 30 days)
-- [x] Remote view: optional local web dashboard (`aplus serve`)
-- [x] USB and Thunderbolt topology (buses, hubs, ports, negotiated link speeds) and dedicated UPS status
-- [x] Raycast extension on top of `aplus --json`
-- [x] Universal build (arm64 + x86_64) so Intel Macs can run it
+**v0.6.0 (10.12.2026)**
+- Universal build (`arm64` + `x86_64`) for Apple silicon and Intel Macs (macOS 15+)
+- Menu bar item for any single hardware sensor (with picker, pin button in Sensors, sparkline and threshold)
+- Live sleep assertions (`pmset -g assertions`) on the Sleep page and multi-year battery health ledger (manufacture date, age, daily mAh/health/cycle history)
+- Network data usage per Wi-Fi SSID and interface (Today, 7 days, 30 days, 90-day SQLite daily totals, VPN deduplication)
+- Optional local read-only web dashboard (`aplus serve`) with Sparklines, sortable apps, history charts and optional token auth
+- USB & Thunderbolt topology tree (link speeds, current draw, bottleneck warnings) and dedicated external UPS status
+- Raycast extension (`raycast/`) on top of `aplus --json` and 24 read-only MCP tools
+
+## Next
 - [ ] CPU power: find a documented source (IOReport's CPU energy channels read 0 on macOS 27)
 - [ ] Privileged helper & daily-use checks (per-app volume, freeze detection, accessory batteries)
