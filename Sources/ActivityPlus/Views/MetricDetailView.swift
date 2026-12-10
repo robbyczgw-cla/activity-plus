@@ -57,7 +57,9 @@ struct MetricDetailView: View {
                     CoreGrid(cores: s.cpu.perCore, clusters: s.cpu.clusters)
                 }
             }
+            #if arch(arm64)
             CoreTypeCard(apps: s.apps)
+            #endif
         case .memory:
             HStack(alignment: .top, spacing: density.grid) {
                 Card {
@@ -77,7 +79,9 @@ struct MetricDetailView: View {
                     .frame(height: 220)
                 }
             }
+            #if arch(arm64)
             NeuralEngineCard(apps: s.apps, watts: s.chip.aneWatts)
+            #endif
         case .gpu:
             HStack(alignment: .top, spacing: density.grid) {
                 Card {

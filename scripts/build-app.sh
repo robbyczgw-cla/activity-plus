@@ -1,16 +1,32 @@
 #!/bin/zsh
 # Builds dist/Activity+.app (release, ad-hoc signed) and optionally launches it.
-#   scripts/build-app.sh          build
-#   scripts/build-app.sh --run    build, quit the running copy, launch
+#   scripts/build-app.sh              native build (fast local dev)
+#   scripts/build-app.sh --universal  universal build (arm64 + x86_64) with lipo check
+#   scripts/build-app.sh --run        build, quit the running copy, launch
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
-swift build -c release --product ActivityPlus
-swift build -c release --product aplus
-swift build -c release --product ActivityPlusHelper
-swift build -c release --product ActivityPlusWidgets
-BIN="$(swift build -c release --show-bin-path)"
+UNIVERSAL=0
+RUN=0
+for arg in "$@"; do
+  case "$arg" in
+    --universal) UNIVERSAL=1 ;;
+    --run) RUN=1 ;;
+    *) echo "Unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+
+ARCH_FLAGS=()
+if [[ "$UNIVERSAL" == "1" ]]; then
+  ARCH_FLAGS=(--arch arm64 --arch x86_64)
+fi
+
+swift build -c release "${ARCH_FLAGS[@]}" --product ActivityPlus
+swift build -c release "${ARCH_FLAGS[@]}" --product aplus
+swift build -c release "${ARCH_FLAGS[@]}" --product ActivityPlusHelper
+swift build -c release "${ARCH_FLAGS[@]}" --product ActivityPlusWidgets
+BIN="$(swift build -c release "${ARCH_FLAGS[@]}" --show-bin-path)"
 
 APP="dist/Activity+.app"
 rm -rf "$APP"
@@ -59,9 +75,24 @@ if [[ "$SIGN" == "-" ]]; then
 else
   codesign --force --sign "$SIGN" --timestamp=none --entitlements Resources/ActivityPlus.entitlements "$APP"
 fi
+if [[ "$UNIVERSAL" == "1" ]]; then
+  for binary in \
+    "$APP/Contents/MacOS/ActivityPlus" \
+    "$APP/Contents/Resources/aplus" \
+    "$APP/Contents/MacOS/ActivityPlusHelper" \
+    "$APPEX/Contents/MacOS/ActivityPlusWidgets" \
+    "$APP/Contents/Frameworks/Sparkle.framework/Sparkle"; do
+    archs="$(lipo -archs "$binary")"
+    if [[ " $archs " != *" arm64 "* || " $archs " != *" x86_64 "* ]]; then
+      echo "✗ Expected universal (arm64 + x86_64) binary, got '$archs': $binary" >&2
+      exit 1
+    fi
+  done
+  echo "Verified universal (arm64 + x86_64) binaries in $APP"
+fi
 echo "Built $APP"
 
-if [[ "${1:-}" == "--run" ]]; then
+if [[ "$RUN" == "1" ]]; then
   # Only the copy in dist/, never the installed app.
   pkill -f "^$PWD/dist/Activity\+\.app/Contents/MacOS/ActivityPlus" 2>/dev/null || true
   sleep 0.5

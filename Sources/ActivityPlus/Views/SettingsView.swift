@@ -545,7 +545,9 @@ private struct PerformanceSettings: View {
                 row(String(localized: "Network use per app"), String(localized: "Runs nettop, a separate process. Without it, per-app network figures, alerts and history stay empty."), "high", $perAppNetwork)
                 row(String(localized: "GPU use per app"), String(localized: "Walks every graphics client in the system registry."), "medium", $perAppGPU)
                 row(String(localized: "Temperatures and fans"), String(localized: "Reads about 60 sensors every 10 seconds."), "medium", $sensors)
-                row(String(localized: "Clock speeds and chip power"), String(localized: "IOReport, only while a window or the panel is open."), "low", $chip)
+                if IOReportSampler.isSupported {
+                    row(String(localized: "Clock speeds and chip power"), String(localized: "IOReport, only while a window or the panel is open."), "low", $chip)
+                }
                 row(String(localized: "Drives and SSD health"), String(localized: "Only while a window or the panel is open."), "low", $drives)
                 row(String(localized: "Network details"), String(localized: "Interfaces, Wi-Fi and router, every 10 seconds while you look."), "low", $networkDetails)
             }

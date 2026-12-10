@@ -80,13 +80,16 @@ public struct CoreTopology: Sendable, Hashable {
             if let raw = sysctl.string("hw.perflevel\(level).name"), !raw.isEmpty {
                 found.append((raw, CoreKind(macOSName: raw), count))
             } else if levels == 1 {
-                found.append(("Performance", .performance, count))
+                found.append(("CPU", .unknown, count))
             } else if levels == 2 {
                 // Without names the two-level layout has always been performance + efficiency.
                 found.append(level == 0 ? ("Performance", .performance, count) : ("Efficiency", .efficiency, count))
             } else {
                 found.append(("Level \(level)", .unknown, count))
             }
+        }
+        if found.isEmpty, let logical = sysctl.int("hw.logicalcpu"), logical > 0 {
+            return CoreTopology(clusters: [CoreCluster(name: "CPU", kind: .unknown, cpus: 0..<logical)])
         }
         var next = 0
         let clusters = found.reversed().map { level -> CoreCluster in
@@ -97,7 +100,17 @@ public struct CoreTopology: Sendable, Hashable {
     }
 
     /// The topology of this Mac, read once.
-    public static let current = CoreTopology.read()
+    /// Intel Macs have uniform cores (even where macOS reports one "Performance" level), so never assume P/E clusters on x86_64.
+    public static let current: CoreTopology = {
+        #if arch(x86_64)
+        if let logical = Sys.sysctlInt("hw.logicalcpu"), logical > 0 {
+            return CoreTopology(clusters: [CoreCluster(name: "CPU", kind: .unknown, cpus: 0..<logical)])
+        }
+        return CoreTopology.read()
+        #else
+        return CoreTopology.read()
+        #endif
+    }()
 
     public var totalCores: Int { clusters.last?.cpus.upperBound ?? 0 }
 

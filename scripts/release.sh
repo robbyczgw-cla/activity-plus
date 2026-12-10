@@ -1,7 +1,8 @@
 #!/bin/zsh
-# Builds, signs with Developer ID (hardened runtime), notarizes and staples Activity+.
+# Builds (universal arm64 + x86_64 by default), signs with Developer ID (hardened runtime), notarizes and staples Activity+.
 # Result: dist/Activity+.app (stapled) and dist/Activity+-<version>.zip, ready to hand out.
-#   scripts/release.sh             sign + notarize
+#   scripts/release.sh             universal build + sign + notarize
+#   scripts/release.sh --native    single-arch host build instead of universal
 #   scripts/release.sh --site      … and put the zip + a signed appcast.xml into the homepage (../activityplus-site)
 #   scripts/release.sh --publish   … and create the GitHub release with appcast.xml (notes: docs/release-notes/v<version>.md)
 #                                  and bump the Homebrew cask in ../homebrew-tap
@@ -22,7 +23,9 @@ VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Resource
 # Every language in the string catalog must be complete before a release.
 scripts/l10n-extract.sh --check || { echo "✗ Untranslated strings (see above). Translate them, then release."; exit 1; }
 
-RELEASE_BUILD=1 scripts/build-app.sh
+BUILD_FLAGS=(--universal)
+[[ " $* " == *" --native "* ]] && BUILD_FLAGS=()
+RELEASE_BUILD=1 scripts/build-app.sh "${BUILD_FLAGS[@]}"
 # Build number = commit count, so every release is newer than the last one.
 APPEX="$APP/Contents/PlugIns/ActivityPlusWidgets.appex"
 for plist in "$APP/Contents/Info.plist" "$APPEX/Contents/Info.plist"; do

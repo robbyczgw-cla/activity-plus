@@ -2,10 +2,12 @@ import Foundation
 import Darwin
 import IOKit
 
+#if arch(arm64)
 private func ioReportSymbol<T>(_ handle: UnsafeMutableRawPointer?, _ name: String, as type: T.Type) -> T? {
     guard let handle, let symbol = dlsym(handle, name) else { return nil }
     return unsafeBitCast(symbol, to: type)
 }
+#endif
 
 public struct ChipPower: Sendable, Hashable {
     public var cpuWatts: Double?
@@ -22,7 +24,15 @@ public struct ChipPower: Sendable, Hashable {
 
 /// Best-effort sampler for Apple's private IOReport counters. Every private symbol
 /// is looked up dynamically, so unsupported OS releases simply produce empty values.
+/// Apple-silicon-only: on Intel (`x86_64`) Macs, every method gracefully returns empty readings.
 public final class IOReportSampler {
+    #if arch(arm64)
+    public static let isSupported = true
+    #else
+    public static let isSupported = false
+    #endif
+
+    #if arch(arm64)
     private typealias CopyChannels = @convention(c) (CFString, CFString?, UInt64, UInt64, UInt64) -> Unmanaged<CFDictionary>?
     private typealias MergeChannels = @convention(c) (CFMutableDictionary, CFDictionary, UnsafeRawPointer?) -> Void
     private typealias CreateSubscription = @convention(c) (UnsafeRawPointer?, CFDictionary, UnsafeMutablePointer<Unmanaged<CFDictionary>?>?, UInt64, UnsafeRawPointer?) -> Unmanaged<AnyObject>?
@@ -234,4 +244,10 @@ public final class IOReportSampler {
     }
 
     private func string(_ value: Unmanaged<CFString>?) -> String? { value?.takeUnretainedValue() as String? }
+    #else
+    public init() {}
+    public func sample() -> ChipPower { ChipPower() }
+    static func loadFrequencyTables() -> (efficiency: [Double], performance: [Double], gpu: [Double]) { ([], [], []) }
+    public func channelDump() -> [String] { [] }
+    #endif
 }
