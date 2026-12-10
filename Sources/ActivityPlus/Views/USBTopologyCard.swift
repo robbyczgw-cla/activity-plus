@@ -69,9 +69,9 @@ struct USBTopologyCard: View {
     }
 
     private func trailingText(count: Int) -> String? {
-        guard snapshot != nil else { return loading ? "reading…" : nil }
-        if count == 0 { return "idle" }
-        return count == 1 ? "1 device" : "\(count) devices"
+        guard snapshot != nil else { return loading ? String(localized: "reading…") : nil }
+        if count == 0 { return String(localized: "idle") }
+        return String(localized: "\(count) devices")
     }
 
     private func idleBusSummary(_ snapshot: USBTopology.Snapshot) -> String {
@@ -79,7 +79,8 @@ struct USBTopologyCard: View {
         if snapshot.usbBusCount > 0 { parts.append("\(snapshot.usbBusCount) USB") }
         if snapshot.thunderboltBusCount > 0 { parts.append("\(snapshot.thunderboltBusCount) Thunderbolt") }
         guard !parts.isEmpty else { return "" }
-        return "\(parts.joined(separator: " · ")) buses ready. Turn on Show internal devices to inspect built-in controllers."
+        let summary = parts.joined(separator: " · ")
+        return String(localized: "\(summary) buses ready. Turn on Show internal devices to inspect built-in controllers.")
     }
 
     private func refresh() {
