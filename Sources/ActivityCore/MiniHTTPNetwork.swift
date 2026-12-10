@@ -38,17 +38,37 @@ public final class MiniHTTPServer: @unchecked Sendable {
 
     /// Port 0 picks a free one. `loopbackOnly` binds to 127.0.0.1 (tests); otherwise every interface.
     public func start(port: UInt16, loopbackOnly: Bool = false, bonjour: Bonjour? = nil, onState: @escaping @Sendable (State) -> Void) {
+        start(host: loopbackOnly ? "127.0.0.1" : nil, port: port, bonjour: bonjour, onState: onState)
+    }
+
+    /// Port 0 picks a free one. `host` binds to a specific address ("127.0.0.1", "localhost", "::1", or an interface IP);
+    /// nil, "0.0.0.0", "::", or "*" listens on every interface.
+    public func start(host: String?, port: UInt16, bonjour: Bonjour? = nil, onState: @escaping @Sendable (State) -> Void) {
         queue.async { [self] in
             stopLocked()
             let parameters = NWParameters.tcp
             parameters.allowLocalEndpointReuse = true
+            let nwPort = NWEndpoint.Port(rawValue: port) ?? .any
             let listener: NWListener
             do {
-                if loopbackOnly {
-                    parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: NWEndpoint.Port(rawValue: port) ?? .any)
+                let trimmed = host?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                if trimmed.isEmpty || trimmed == "0.0.0.0" || trimmed == "::" || trimmed == "*" {
+                    listener = try NWListener(using: parameters, on: nwPort)
+                } else if trimmed == "127.0.0.1" || trimmed.lowercased() == "localhost" {
+                    parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: nwPort)
+                    listener = try NWListener(using: parameters)
+                } else if trimmed == "::1" {
+                    parameters.requiredLocalEndpoint = .hostPort(host: .ipv6(.loopback), port: nwPort)
+                    listener = try NWListener(using: parameters)
+                } else if let ipv4 = IPv4Address(trimmed) {
+                    parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(ipv4), port: nwPort)
+                    listener = try NWListener(using: parameters)
+                } else if let ipv6 = IPv6Address(trimmed) {
+                    parameters.requiredLocalEndpoint = .hostPort(host: .ipv6(ipv6), port: nwPort)
                     listener = try NWListener(using: parameters)
                 } else {
-                    listener = try NWListener(using: parameters, on: NWEndpoint.Port(rawValue: port) ?? .any)
+                    onState(.failed("Invalid bind address: \(trimmed)"))
+                    return
                 }
             } catch {
                 onState(.failed(error.localizedDescription))
