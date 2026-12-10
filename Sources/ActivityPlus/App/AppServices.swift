@@ -31,6 +31,9 @@ final class AppServices {
     private(set) var recording: RecordingSession?
     /// Bumped whenever sessions are added, stopped, renamed or deleted, so lists reload.
     private(set) var sessionsRevision = 0
+    /// Bumped when a new daily battery ledger row is written.
+    private(set) var batteryLedgerRevision = 0
+    @ObservationIgnored private var lastBatteryLedgerKey: (day: String, cycles: Int, maxMAh: Int)?
 
     @ObservationIgnored private let engine: AlertEngine
     @ObservationIgnored private let scanner = ProjectScanner()
@@ -156,6 +159,7 @@ final class AppServices {
 
     private func handle(_ snapshot: SystemSnapshot) {
         history.record(snapshot)
+        if let battery = snapshot.battery { recordBatteryLedgerIfNeeded(battery, at: snapshot.date) }
         if let recording { history.recordSession(recording.id, snapshot: snapshot) }
         // Keep the promise of 30 days also when Activity+ runs for weeks without a restart.
         if snapshot.date.timeIntervalSince(lastPrune) >= 86_400 {
@@ -179,6 +183,18 @@ final class AppServices {
             if Performance.insights { refreshInsights() } else { anomalies = []; leaks = [:] }
             notifyWeeklyReportIfDue()
             CheckUpService.shared.tick()
+        }
+    }
+
+    private func recordBatteryLedgerIfNeeded(_ battery: BatteryStats, at date: Date) {
+        guard let full = battery.fullChargeCapacity, let design = battery.designCapacity, full > 0, design > 0 else { return }
+        let key = (day: BatteryLedger.dayKey(for: date), cycles: battery.cycleCount, maxMAh: full)
+        if let last = lastBatteryLedgerKey, last == key { return }
+        lastBatteryLedgerKey = key
+        let store = history
+        Task.detached(priority: .utility) {
+            store.recordBatteryLedger(battery, at: date)
+            await MainActor.run { self.batteryLedgerRevision += 1 }
         }
     }
 

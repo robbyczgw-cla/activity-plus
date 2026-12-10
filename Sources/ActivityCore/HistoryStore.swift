@@ -418,6 +418,7 @@ public final class HistoryStore: @unchecked Sendable {
         createPingTable()
         createProcessTable()
         createDiagnosisTables()
+        createBatteryLedgerTable()
         exec("""
             CREATE TABLE IF NOT EXISTS apps (
                 ts INTEGER NOT NULL, app_id TEXT NOT NULL, name TEXT, bundle TEXT,

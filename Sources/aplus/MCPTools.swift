@@ -68,6 +68,12 @@ enum MCPTools {
         MCPServer.tool("ups_status",
                        "Read-only. External USB/HID uninterruptible power supplies (UPS), kept separate from the Mac's internal battery: AC or battery state, charge percent, charging flag, time to empty/full, load percent, output watts and voltage when reported.",
                        [:]),
+        MCPServer.tool("sleep_assertions",
+                       "Read-only. Live macOS power assertions (pmset -g assertions): which apps or services are keeping the Mac or display awake right now, system-wide assertion flags, and benign background assertions.",
+                       [:]),
+        MCPServer.tool("battery_health_ledger",
+                       "Read-only. Long-term battery health ledger: manufacture date and age, full vs design capacity (mAh), cycle count vs rated cycles, daily history rows, and 30/90/365-day health trends.",
+                       [:]),
     ]
 
     // MARK: Dispatch
@@ -88,6 +94,8 @@ enum MCPTools {
         case "privacy_indicators": return privacyIndicators()
         case "usb_topology": return usbTopology(args)
         case "ups_status": return upsStatus()
+        case "sleep_assertions": return sleepAssertions()
+        case "battery_health_ledger": return batteryHealthLedger()
         default: return nil
         }
     }
@@ -535,5 +543,27 @@ enum MCPTools {
                 return object
             },
         ] as [String: Any]
+    }
+
+    // MARK: sleep_assertions
+
+    private static func sleepAssertions() -> Any {
+        var result = SleepAssertions.read().details
+        result["available"] = true
+        return result
+    }
+
+    // MARK: battery_health_ledger
+
+    private static func batteryHealthLedger() -> Any {
+        let current = MCPServer.queue.sync { MCPServer.latest.battery }
+        let entries = HistoryStore().batteryLedgerEntries()
+        let mfg = BatteryLedger.readManufactureDate()
+        guard current != nil || !entries.isEmpty else {
+            return unavailable("This Mac has no battery and no recorded battery health ledger.")
+        }
+        var result = BatteryLedger.summarize(entries: entries, current: current, manufactureDate: mfg).details
+        result["available"] = true
+        return result
     }
 }

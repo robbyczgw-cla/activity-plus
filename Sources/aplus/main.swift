@@ -67,6 +67,34 @@ if arguments.contains("--bench") {
     for (name, ms) in sampler.benchmark() { print(name.padding(toLength: 20, withPad: " ", startingAt: 0), String(format: "%7.1f ms", ms)) }
     exit(0)
 }
+if arguments.contains("--assertions") {
+    let assertions = SleepAssertions.read()
+    if arguments.contains("--json") {
+        let data = try JSONSerialization.data(withJSONObject: assertions.details, options: [.prettyPrinted, .sortedKeys])
+        print(String(decoding: data, as: UTF8.self))
+        exit(0)
+    }
+    if !assertions.activeFlags.isEmpty {
+        print("Active flags: " + assertions.activeFlags.joined(separator: ", "))
+    }
+    if assertions.sleepBlockers.isEmpty {
+        print("Nothing is keeping your Mac awake.")
+    } else {
+        print("Keeping your Mac awake (\(assertions.sleepBlockers.count)):")
+        for a in assertions.sleepBlockers {
+            let proc = a.appName == a.processName ? a.appName : "\(a.appName) (\(a.processName))"
+            let reason = a.assertionName.isEmpty ? "" : " — \"\(a.assertionName)\""
+            print("  [\(a.plainType)] \(proc) (pid \(a.pid)) for \(Format.elapsed(a.durationSeconds))\(reason)")
+        }
+    }
+    if !assertions.backgroundAssertions.isEmpty {
+        print("Background assertions (\(assertions.backgroundAssertions.count)):")
+        for a in assertions.backgroundAssertions {
+            print("  [\(a.plainType)] \(a.appName) (pid \(a.pid)) for \(Format.elapsed(a.durationSeconds))")
+        }
+    }
+    exit(0)
+}
 if arguments.contains("--wakes") || arguments.contains("--stops") {
     // Sanity check of the background diagnosis readers: dark wakes per night (pmset log) and apps macOS stopped (unified log).
     if arguments.contains("--wakes") {
@@ -157,6 +185,10 @@ if arguments.contains("--json") {
          "minRpm": fan.minRPM.map { Int($0.rounded()) } as Any? ?? NSNull(),
          "maxRpm": fan.maxRPM.map { Int($0.rounded()) } as Any? ?? NSNull()]
     }
+    let batteryLedger: Any = snapshot.battery.map { b in
+        BatteryLedger.summarize(entries: HistoryStore().batteryLedgerEntries(), current: b,
+                                manufactureDate: BatteryLedger.readManufactureDate()).details as Any
+    } ?? NSNull()
     let payload: [String: Any] = [
         "cpu": ["user": snapshot.cpu.user, "system": snapshot.cpu.system, "cores": snapshot.cpu.perCore,
                 "loadAverage": [round2(snapshot.cpu.loadAverage.0), round2(snapshot.cpu.loadAverage.1), round2(snapshot.cpu.loadAverage.2)]],
@@ -178,6 +210,8 @@ if arguments.contains("--json") {
         "processes": snapshot.processCount, "restricted": snapshot.restrictedProcessCount,
         "apps": apps,
         "battery": snapshot.battery.map { $0.details as Any } ?? NSNull(),
+        "battery_ledger": batteryLedger,
+        "sleep_assertions": SleepAssertions.read().details,
     ]
     let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
     print(String(decoding: data, as: UTF8.self))

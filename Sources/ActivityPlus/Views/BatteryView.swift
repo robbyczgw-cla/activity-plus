@@ -21,6 +21,7 @@ struct BatteryView: View {
                                           sinceLaunch: session.start.timeIntervalSince(monitor.launchDate) < 10)
                     }
                     BatteryHealthCard(battery: b)
+                    BatteryLedgerCard(battery: b)
                     Card {
                         LiveChart(lines: [.init(name: "Power", values: monitor.history.power.history, color: .green)],
                                   format: Format.watts, interval: monitor.interval)
