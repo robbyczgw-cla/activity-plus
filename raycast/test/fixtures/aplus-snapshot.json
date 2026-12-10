@@ -1,0 +1,185 @@
+{
+  "apps": [
+    {
+      "cpu": 64.2,
+      "diskRead": 420000,
+      "diskWrite": 1500000,
+      "gpu": 1.5,
+      "ipc": 2.31,
+      "kind": "app",
+      "memory": 4294967296,
+      "name": "Xcode",
+      "netIn": 1200,
+      "netOut": 400,
+      "neuralMemory": 0,
+      "pCoreShare": 0.88,
+      "power": 6.4,
+      "processes": 18
+    },
+    {
+      "cpu": 28.5,
+      "diskRead": 85000,
+      "diskWrite": 42000,
+      "gpu": 14.2,
+      "ipc": 1.74,
+      "kind": "app",
+      "memory": 6442450944,
+      "name": "Safari",
+      "netIn": 245000,
+      "netOut": 18400,
+      "neuralMemory": 16777216,
+      "pCoreShare": 0.41,
+      "power": 2.8,
+      "processes": 42
+    },
+    {
+      "cpu": 19.1,
+      "diskRead": 120000,
+      "diskWrite": 64000,
+      "gpu": 6.8,
+      "ipc": 1.62,
+      "kind": "system",
+      "memory": 3221225472,
+      "name": "macOS",
+      "netIn": 0,
+      "netOut": 0,
+      "neuralMemory": 8388608,
+      "pCoreShare": 0.19,
+      "power": 0.9,
+      "processes": 520
+    },
+    {
+      "cpu": 4.2,
+      "diskRead": 12000,
+      "diskWrite": 8000,
+      "gpu": 0,
+      "ipc": 1.15,
+      "kind": "tool",
+      "memory": 268435456,
+      "name": "node",
+      "netIn": 540000,
+      "netOut": 92000,
+      "neuralMemory": 0,
+      "pCoreShare": null,
+      "power": 0.45,
+      "processes": 3
+    },
+    {
+      "cpu": 1.8,
+      "diskRead": 0,
+      "diskWrite": 0,
+      "gpu": 0.2,
+      "ipc": null,
+      "kind": "app",
+      "memory": 134217728,
+      "name": "Finder",
+      "netIn": 0,
+      "netOut": 0,
+      "neuralMemory": 0,
+      "pCoreShare": null,
+      "power": 0.05,
+      "processes": 2
+    }
+  ],
+  "battery": {
+    "adapter": {
+      "amps": 4.7,
+      "name": "96W USB-C Power Adapter",
+      "port": 1,
+      "profiles": [
+        {
+          "amps": 3,
+          "volts": 5,
+          "watts": 15
+        },
+        {
+          "amps": 4.7,
+          "volts": 20.5,
+          "watts": 96
+        }
+      ],
+      "rated_watts": 96,
+      "volts": 20.5,
+      "wireless": false
+    },
+    "adapter_input_watts": 58.4,
+    "adapter_loss_watts": 3.2,
+    "battery_watts": 34.6,
+    "capacity_mah": {
+      "design": 6075,
+      "full": 5460,
+      "now": 4258
+    },
+    "charging": true,
+    "cycles": 142,
+    "formatted": "78%",
+    "fully_charged": false,
+    "health_percent": 89.9,
+    "hold": null,
+    "milliamps": 2840,
+    "percent": 78,
+    "percent_per_hour": 52,
+    "plugged_in": true,
+    "rated_cycles": 1000,
+    "system_watts": 20.6,
+    "temperature": 31.4,
+    "thermally_limited_seconds": 0,
+    "time_remaining_seconds": null,
+    "time_to_full_seconds": 2520,
+    "volts": 12.18
+  },
+  "cpu": {
+    "cores": [48.5, 42.1, 31.0, 22.4, 15.6, 11.2, 8.4, 4.0, 2.1, 1.5],
+    "loadAverage": [2.84, 2.51, 2.19],
+    "system": 6.8,
+    "user": 14.7
+  },
+  "disk": {
+    "free": 182000000000,
+    "readRate": 637000,
+    "total": 1000000000000,
+    "volumeName": "Macintosh HD",
+    "writeRate": 1614000
+  },
+  "gpu": {
+    "memoryInUse": 1073741824,
+    "name": "Apple M-Series GPU",
+    "utilization": 18.4
+  },
+  "memory": {
+    "app": 12884901888,
+    "compressed": 4294967296,
+    "pressure": "Normal",
+    "swapUsed": 0,
+    "total": 34359738368,
+    "used": 20401094656,
+    "wired": 3221225472
+  },
+  "network": {
+    "inRate": 786200,
+    "outRate": 110800
+  },
+  "processes": 585,
+  "restricted": 190,
+  "sensors": {
+    "batteryTemperature": 31.4,
+    "cpuTemperature": 51.2,
+    "fans": [
+      {
+        "maxRpm": 5800,
+        "minRpm": 1200,
+        "name": "Fan 1",
+        "rpm": 1450
+      },
+      {
+        "maxRpm": 6200,
+        "minRpm": 1200,
+        "name": "Fan 2",
+        "rpm": 0
+      }
+    ],
+    "gpuTemperature": 46.8
+  },
+  "thermal": "Normal",
+  "uptime": 266400
+}
