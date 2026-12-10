@@ -62,6 +62,12 @@ enum MCPTools {
         MCPServer.tool("privacy_indicators",
                        "Read-only. Which apps use the microphone right now and whether a camera is running (the orange and green menu bar dots). The camera app is a guess because macOS does not say which app uses it. Never opens the microphone or camera.",
                        [:]),
+        MCPServer.tool("sleep_assertions",
+                       "Read-only. Live macOS power assertions (pmset -g assertions): which apps or services are keeping the Mac or display awake right now, system-wide assertion flags, and benign background assertions.",
+                       [:]),
+        MCPServer.tool("battery_health_ledger",
+                       "Read-only. Long-term battery health ledger: manufacture date and age, full vs design capacity (mAh), cycle count vs rated cycles, daily history rows, and 30/90/365-day health trends.",
+                       [:]),
     ]
 
     // MARK: Dispatch
@@ -80,6 +86,8 @@ enum MCPTools {
         case "security_status": return securityStatus()
         case "backup_status": return backupStatus()
         case "privacy_indicators": return privacyIndicators()
+        case "sleep_assertions": return sleepAssertions()
+        case "battery_health_ledger": return batteryHealthLedger()
         default: return nil
         }
     }
@@ -457,5 +465,27 @@ enum MCPTools {
             "camera_in_use": !cameras.isEmpty, "cameras_running": cameras, "camera_probable_apps": guess.map(client),
             "note": "macOS does not say which app uses the camera; camera_probable_apps is a guess (apps using the microphone, or the one known camera app that is running) and may be empty.",
         ] as [String: Any]
+    }
+
+    // MARK: sleep_assertions
+
+    private static func sleepAssertions() -> Any {
+        var result = SleepAssertions.read().details
+        result["available"] = true
+        return result
+    }
+
+    // MARK: battery_health_ledger
+
+    private static func batteryHealthLedger() -> Any {
+        let current = MCPServer.queue.sync { MCPServer.latest.battery }
+        let entries = HistoryStore().batteryLedgerEntries()
+        let mfg = BatteryLedger.readManufactureDate()
+        guard current != nil || !entries.isEmpty else {
+            return unavailable("This Mac has no battery and no recorded battery health ledger.")
+        }
+        var result = BatteryLedger.summarize(entries: entries, current: current, manufactureDate: mfg).details
+        result["available"] = true
+        return result
     }
 }

@@ -5,7 +5,6 @@ import SwiftUI
 struct SleepView: View {
     @Environment(\.density) private var density
     @Environment(AppServices.self) private var services
-    @State private var blockers: [SleepBlocker] = []
     @State private var events: [PowerEvent] = []
     @State private var drain = HistoryStore.BatteryDrain()
     @State private var drainApps: [HistoryStore.AppTotal] = []
@@ -15,27 +14,7 @@ struct SleepView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: density.stack) {
-                Card {
-                    CardHeader(title: "Keeping your Mac awake right now", systemImage: "cup.and.saucer", tint: .orange)
-                    if blockers.isEmpty && !loading {
-                        Text("Nothing. Your Mac can sleep when idle.").foregroundStyle(.secondary)
-                    }
-                    ForEach(blockers) { blocker in
-                        HStack {
-                            Image(systemName: blocker.preventsDisplaySleep ? "display" : "moon.zzz").frame(width: 20).foregroundStyle(.orange)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(blocker.processName).fontWeight(.medium)
-                                Text(blocker.reason).appFont(.caption).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                            Spacer()
-                            Text(blocker.preventsDisplaySleep ? "Keeps the display on" : "Prevents sleep")
-                                .appFont(.caption).foregroundStyle(.secondary)
-                            if let since = blocker.since {
-                                Text("since \(since.formatted(date: .omitted, time: .shortened))").appFont(.caption).foregroundStyle(.tertiary)
-                            }
-                        }
-                    }
-                }
+                SleepAssertionsCard()
 
                 HStack {
                     Picker("", selection: $range) {
@@ -124,13 +103,12 @@ struct SleepView: View {
         let since = Date().addingTimeInterval(-range)
         // pmset's log is large (several seconds to read), so everything runs off the main thread.
         let result = await Task.detached(priority: .userInitiated) {
-            (SleepAnalyzer.blockers(), SleepAnalyzer.events(since: since).sorted { $0.date > $1.date },
+            (SleepAnalyzer.events(since: since).sorted { $0.date > $1.date },
              store.batteryDrain(since: since), store.topApps(from: since, to: Date(), onBatteryOnly: true).sorted { $0.energyWh > $1.energyWh })
         }.value
-        blockers = result.0
-        events = result.1
-        drain = result.2
-        drainApps = result.3
+        events = result.0
+        drain = result.1
+        drainApps = result.2
         loading = false
     }
 }
