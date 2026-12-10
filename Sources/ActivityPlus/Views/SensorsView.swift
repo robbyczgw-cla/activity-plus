@@ -75,9 +75,11 @@ struct SensorsView: View {
 /// Every sensor the Mac reports, grouped, with a kind filter and search.
 struct SensorListCard: View {
     let readings: [SensorReading]
+    @Environment(\.density) private var density
     @State private var kind: SensorReading.Kind? = nil
     @State private var search = ""
     @AppStorage("sensorListShowRawKeys") private var showRaw = false
+    @State private var pinnedSensorIDs = MenuBarItemStore.pinnedSensorIDs()
 
     var body: some View {
         Card {
@@ -99,15 +101,20 @@ struct SensorListCard: View {
                 Text(group).appFont(.caption, weight: .semibold).foregroundStyle(.secondary).padding(.top, 4)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 8)], spacing: 4) {
                     ForEach(items.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }) { reading in
-                        HStack {
+                        HStack(spacing: density.space(6)) {
                             Text(reading.name).lineLimit(1).help(reading.id)
                             Spacer()
                             Text(format(reading)).monospacedDigit().foregroundStyle(.secondary)
+                            SensorPinButton(reading: reading, pinnedIDs: pinnedSensorIDs)
                         }
                         .appFont(.callout)
+                        .contextMenu { SensorPinContextMenu(reading: reading, pinnedIDs: pinnedSensorIDs) }
                     }
                 }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: MenuBarItemStore.changed)) { _ in
+            pinnedSensorIDs = MenuBarItemStore.pinnedSensorIDs()
         }
     }
 

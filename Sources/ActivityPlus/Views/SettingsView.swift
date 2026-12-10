@@ -220,7 +220,7 @@ private struct MenuBarSettings: View {
                 VStack(spacing: 0) {
                     List(selection: $selection) {
                         ForEach(items) { item in
-                            Label(item.module.title + " · " + item.style.title, systemImage: item.module.systemImage).tag(item.id)
+                            Label(item.displayTitle + " · " + item.style.title, systemImage: item.module.systemImage).tag(item.id)
                         }
                         .onMove { from, to in
                             items.move(fromOffsets: from, toOffset: to)
@@ -281,6 +281,15 @@ private struct MenuBarSettings: View {
         .padding(16)
         }
         .onAppear { selection = selection ?? items.first?.id }
+        .onReceive(NotificationCenter.default.publisher(for: MenuBarItemStore.changed)) { _ in
+            let loaded = MenuBarItemStore.load()
+            if loaded != items {
+                items = loaded
+                if let selection, !loaded.contains(where: { $0.id == selection }) {
+                    self.selection = loaded.first?.id
+                }
+            }
+        }
     }
 
     private func save() { MenuBarItemStore.save(items) }
@@ -320,9 +329,12 @@ private struct ItemEditor: View {
                     set: { item.timeZones = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { TimeZone(identifier: $0) != nil } }),
                     prompt: Text("e.g. America/New_York, Asia/Tokyo"))
             }
+            if item.module == .sensor {
+                MenuBarSensorPickerSection(item: $item)
+            }
             if item.module != .status && item.module != .clock {
                 Toggle(item.style == .text || item.style == .labeled ? "Show label" : "Show the value next to it", isOn: $item.showLabel)
-                TextField("Label", text: $item.customLabel, prompt: Text(item.module.shortLabel))
+                TextField("Label", text: $item.customLabel, prompt: Text(item.defaultLabel))
                 Toggle("Decimals", isOn: $item.showDecimals)
                 if ![.icon, .battery].contains(item.style) { Toggle("Symbol in front", isOn: $item.showIcon) }
             }
@@ -332,7 +344,7 @@ private struct ItemEditor: View {
             if item.colorMode == .fixed {
                 ColorPicker("Color", selection: Binding(get: { Color(hex: item.fixedColor) }, set: { item.fixedColor = $0.hexString }), supportsOpacity: false)
             }
-            if [.cpu, .memory, .gpu, .network, .temperature, .fans, .power].contains(item.module) {
+            if [.cpu, .memory, .gpu, .network, .temperature, .fans, .power, .sensor].contains(item.module) {
                 Picker("Only show when above", selection: $item.hideBelowPercent) {
                     Text("Always show").tag(0.0)
                     Text("25 %").tag(25.0)

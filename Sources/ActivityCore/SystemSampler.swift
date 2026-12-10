@@ -27,7 +27,8 @@ public final class SystemSampler: @unchecked Sendable {
         public var perProcessNetwork = true      // nettop, ~90 ms wall time + a child process
         public var perProcessGPU = true          // walks every Metal client in the IORegistry
         public var sensors = true                // ~60 HID sensors + SMC
-        public var sensorsInBackground = false   // a menu bar item shows a temperature or fan
+        public var sensorsInBackground = false   // a menu bar item shows a temperature, fan or sensor
+        public var trackedSensorIDs: Set<String> = []   // single sensors pinned to the menu bar
         public var chip = true                   // IOReport clocks and power
         public var drives = true                 // every drive incl. NVMe health
         public var networkDetails = true         // interfaces, Wi-Fi, router
@@ -57,7 +58,10 @@ public final class SystemSampler: @unchecked Sendable {
     }
 
     /// Every sensor the Mac reports (temperatures, voltages, currents, power, fans).
-    public func sensorList() -> [SensorReading] { sensorSampler.allSensors() }
+    public func sensorList() -> [SensorReading] {
+        lastSensorList = sensorSampler.allSensors()
+        return lastSensorList
+    }
 
     public func sample() -> SystemSnapshot {
         var snapshot = SystemSnapshot()
@@ -78,8 +82,20 @@ public final class SystemSampler: @unchecked Sendable {
         snapshot.sensors = wantSensors ? lastSensors : SensorStats()
         // The full list is the most expensive sensor read: it obeys the same Performance switch.
         let wantList = wantsSensorList && options.sensors
-        if wantList, tick % 3 == 1 { lastSensorList = sensorSampler.allSensors() }
-        snapshot.sensorList = wantList ? lastSensorList : []
+        if wantList {
+            if tick % 3 == 1 || lastSensorList.isEmpty { lastSensorList = sensorSampler.allSensors() }
+            if !options.trackedSensorIDs.isEmpty {
+                sensorSampler.refresh(ids: options.trackedSensorIDs)
+                lastSensorList = sensorSampler.cachedList()
+            }
+            snapshot.sensorList = lastSensorList
+        } else if options.sensors && !options.trackedSensorIDs.isEmpty {
+            lastSensorList = []
+            snapshot.sensorList = sensorSampler.readings(for: options.trackedSensorIDs)
+        } else {
+            lastSensorList = []
+            snapshot.sensorList = []
+        }
         if snapshot.battery?.temperature == nil, let temperature = snapshot.sensors.batteryTemperature {
             snapshot.battery?.temperature = temperature
         }
