@@ -65,12 +65,12 @@
 - Wi-Fi channel scan around you, iCloud Drive sync status, desktop WidgetKit widgets, generic multi-cluster CPU topology, 19 read-only MCP tools, helper health ping
 
 ## Next (v0.6)
-- [ ] Menu bar item for any single sensor from the sensor list
-- [ ] Live sleep assertions (which app is preventing sleep right now) and long-term battery health ledger (capacity in mAh, cycles, manufacture date over months)
-- [ ] Network data usage per Wi-Fi SSID and interface (today, 7 days, 30 days)
-- [ ] Remote view: optional local web dashboard (`aplus serve`)
-- [ ] USB and Thunderbolt topology (buses, hubs, ports, negotiated link speeds) and dedicated UPS status
-- [ ] Raycast extension on top of `aplus --json`
-- [ ] Universal build (arm64 + x86_64) so Intel Macs can run it
+- [x] Menu bar item for any single sensor from the sensor list
+- [x] Live sleep assertions (which app is preventing sleep right now) and long-term battery health ledger (capacity in mAh, cycles, manufacture date over months)
+- [x] Network data usage per Wi-Fi SSID and interface (today, 7 days, 30 days)
+- [x] Remote view: optional local web dashboard (`aplus serve`)
+- [x] USB and Thunderbolt topology (buses, hubs, ports, negotiated link speeds) and dedicated UPS status
+- [x] Raycast extension on top of `aplus --json`
+- [x] Universal build (arm64 + x86_64) so Intel Macs can run it
 - [ ] CPU power: find a documented source (IOReport's CPU energy channels read 0 on macOS 27)
 - [ ] Privileged helper & daily-use checks (per-app volume, freeze detection, accessory batteries)
