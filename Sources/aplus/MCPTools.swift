@@ -62,6 +62,9 @@ enum MCPTools {
         MCPServer.tool("privacy_indicators",
                        "Read-only. Which apps use the microphone right now and whether a camera is running (the orange and green menu bar dots). The camera app is a guess because macOS does not say which app uses it. Never opens the microphone or camera.",
                        [:]),
+        MCPServer.tool("network_usage",
+                       "Read-only. Network data usage (bytes received and sent) per Wi-Fi SSID and network interface over today, the last 7 days, or the last 30 days, plus daily totals from the app's history database. Never requests Location access.",
+                       ["range": MCPServer.enumSchema(["today", "7d", "30d"])]),
     ]
 
     // MARK: Dispatch
@@ -80,6 +83,7 @@ enum MCPTools {
         case "security_status": return securityStatus()
         case "backup_status": return backupStatus()
         case "privacy_indicators": return privacyIndicators()
+        case "network_usage": return NetworkUsageCLI.mcpResult(args)
         default: return nil
         }
     }
