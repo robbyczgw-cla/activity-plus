@@ -1,0 +1,111 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "activity-plus",
+  "title": "Activity+",
+  "description": "Monitor macOS CPU, memory, GPU, disk, network, battery, sensors, and running apps with Activity+.",
+  "icon": "command-icon.png",
+  "author": "activityplus",
+  "categories": [
+    "System"
+  ],
+  "license": "MIT",
+  "platforms": [
+    "macOS"
+  ],
+  "preferences": [
+    {
+      "name": "aplusPath",
+      "title": "aplus Binary Path",
+      "description": "Optional custom path to the aplus CLI binary. Leave empty to auto-detect from Activity+.app, Homebrew, or PATH.",
+      "type": "file",
+      "required": false,
+      "placeholder": "/Applications/Activity+.app/Contents/Resources/aplus"
+    },
+    {
+      "name": "temperatureUnit",
+      "title": "Temperature Unit",
+      "description": "Unit for CPU, GPU, and battery temperatures.",
+      "type": "dropdown",
+      "required": false,
+      "default": "celsius",
+      "data": [
+        {
+          "title": "Celsius (°C)",
+          "value": "celsius"
+        },
+        {
+          "title": "Fahrenheit (°F)",
+          "value": "fahrenheit"
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "name": "system-overview",
+      "title": "System Overview",
+      "description": "Live CPU, memory, GPU, disk, network, battery, and sensor overview",
+      "mode": "view"
+    },
+    {
+      "name": "top-apps",
+      "title": "Top Apps",
+      "description": "Search and sort running apps by CPU, memory, power, disk, network, or GPU",
+      "mode": "view"
+    },
+    {
+      "name": "battery-power",
+      "title": "Battery & Power",
+      "description": "Battery charge, health, cycles, adapter power flow, and top energy apps",
+      "mode": "view"
+    },
+    {
+      "name": "menubar-summary",
+      "title": "Menu Bar Monitor",
+      "description": "Compact menu bar summary of CPU, memory, battery, temperature, and top apps",
+      "mode": "menu-bar",
+      "interval": "1m",
+      "preferences": [
+        {
+          "name": "showBattery",
+          "title": "Battery",
+          "label": "Show battery percentage in menu bar",
+          "description": "Append battery charge percentage to the menu bar title when a battery is present.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "showTemperature",
+          "title": "Temperature",
+          "label": "Show CPU temperature in menu bar",
+          "description": "Append CPU temperature to the menu bar title when reported by sensors.",
+          "type": "checkbox",
+          "required": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.15.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "eslint": "^9.25.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/*.test.js",
+    "publish": "npx @raycast/api@latest publish"
+  }
+}

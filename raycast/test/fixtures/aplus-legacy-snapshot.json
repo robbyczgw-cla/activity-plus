@@ -1,0 +1,37 @@
+{
+  "apps": [
+    {
+      "cpu": 12.5,
+      "diskRead": 204800,
+      "diskWrite": 102400,
+      "gpu": 3.0,
+      "ipc": 1.5,
+      "kind": "app",
+      "memory": 2147483648,
+      "name": "Terminal",
+      "netIn": 5000,
+      "netOut": 2500,
+      "neuralMemory": 0,
+      "pCoreShare": 0.5,
+      "power": 1.2,
+      "processes": 6
+    }
+  ],
+  "battery": null,
+  "cpu": {
+    "cores": [15, 10, 5, 5],
+    "system": 3.2,
+    "user": 8.8
+  },
+  "memory": {
+    "app": 8589934592,
+    "compressed": 1073741824,
+    "pressure": "Elevated",
+    "swapUsed": 536870912,
+    "total": 17179869184,
+    "used": 11811160064,
+    "wired": 2147483648
+  },
+  "processes": 210,
+  "restricted": 80
+}

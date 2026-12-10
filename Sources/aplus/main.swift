@@ -134,11 +134,31 @@ if arguments.contains("--json") {
          "pCoreShare": app.pCoreShare.map { ($0 * 1000).rounded() / 1000 } as Any? ?? NSNull(),
          "ipc": app.ipc.map { ($0 * 100).rounded() / 100 } as Any? ?? NSNull()]
     }
+    let round1 = { (v: Double?) -> Any in v.map { ($0 * 10).rounded() / 10 } ?? NSNull() }
+    let round2 = { (v: Double) -> Double in (v * 100).rounded() / 100 }
+    let fans = snapshot.sensors.fans.map { fan -> [String: Any] in
+        ["name": fan.name, "rpm": Int(fan.rpm.rounded()),
+         "minRpm": fan.minRPM.map { Int($0.rounded()) } as Any? ?? NSNull(),
+         "maxRpm": fan.maxRPM.map { Int($0.rounded()) } as Any? ?? NSNull()]
+    }
     let payload: [String: Any] = [
-        "cpu": ["user": snapshot.cpu.user, "system": snapshot.cpu.system, "cores": snapshot.cpu.perCore],
+        "cpu": ["user": snapshot.cpu.user, "system": snapshot.cpu.system, "cores": snapshot.cpu.perCore,
+                "loadAverage": [round2(snapshot.cpu.loadAverage.0), round2(snapshot.cpu.loadAverage.1), round2(snapshot.cpu.loadAverage.2)]],
         "memory": ["total": snapshot.memory.total, "used": snapshot.memory.used, "app": snapshot.memory.app,
                    "wired": snapshot.memory.wired, "compressed": snapshot.memory.compressed,
                    "swapUsed": snapshot.memory.swapUsed, "pressure": snapshot.memory.pressure.label],
+        "gpu": snapshot.gpu.map {
+            ["name": $0.name, "utilization": ($0.utilization * 10).rounded() / 10, "memoryInUse": $0.memoryInUse] as [String: Any]
+        } ?? NSNull(),
+        "disk": ["volumeName": snapshot.disk.volumeName, "total": snapshot.disk.total, "free": snapshot.disk.free,
+                 "readRate": Int(snapshot.disk.readRate), "writeRate": Int(snapshot.disk.writeRate)],
+        "network": ["inRate": Int(snapshot.network.inRate), "outRate": Int(snapshot.network.outRate)],
+        "sensors": ["cpuTemperature": round1(snapshot.sensors.cpuTemperature),
+                    "gpuTemperature": round1(snapshot.sensors.gpuTemperature),
+                    "batteryTemperature": round1(snapshot.sensors.batteryTemperature),
+                    "fans": fans],
+        "thermal": snapshot.thermal.rawValue,
+        "uptime": Int(snapshot.uptime),
         "processes": snapshot.processCount, "restricted": snapshot.restrictedProcessCount,
         "apps": apps,
         "battery": snapshot.battery.map { $0.details as Any } ?? NSNull(),
