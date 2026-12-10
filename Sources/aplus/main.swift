@@ -7,10 +7,15 @@ import Foundation
 //   aplus --json     machine-readable output
 //   aplus --processes the busiest processes with the command line the history keeps
 //   aplus mcp        MCP server for AI agents (read-only tools)
+//   aplus serve      local read-only web dashboard
 
 let arguments = Set(CommandLine.arguments.dropFirst())
 // `aplus mcp`: Model Context Protocol server on stdin/stdout for Claude, Codex & co.
 if arguments.contains("mcp") { MCPServer.run() }
+// `aplus serve`: optional read-only local web dashboard.
+if CommandLine.arguments.dropFirst().first == "serve" {
+    ServeCommand.run(arguments: Array(CommandLine.arguments.dropFirst(2)))
+}
 let sampler = SystemSampler()
 if arguments.contains("--speedtest") {
     // 1 GB sequential write + read on the startup disk, page cache bypassed.
