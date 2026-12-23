@@ -161,6 +161,7 @@ struct QuickSearchView: View {
 /// "Go" menu: ⌘K and ⌘1–9 for the first pages of the sidebar.
 struct GoCommands: Commands {
     @AppStorage("hiddenPages") private var hiddenPages = ""
+    @AppStorage("showsBatteryPage") private var showsBatteryPage = true
 
     var body: some Commands {
         CommandMenu("Go") {
@@ -170,7 +171,7 @@ struct GoCommands: Commands {
             }
             .keyboardShortcut("k")
             Divider()
-            ForEach(Array(SidebarItem.sidebarPages(hidden: hiddenPages, hasBattery: true).prefix(9).enumerated()), id: \.element.key) { index, page in
+            ForEach(Array(SidebarItem.sidebarPages(hidden: hiddenPages, hasBattery: showsBatteryPage).prefix(9).enumerated()), id: \.element.key) { index, page in
                 Button(page.localizedTitle) { WindowOpener.openMain(page: page.key) }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
             }

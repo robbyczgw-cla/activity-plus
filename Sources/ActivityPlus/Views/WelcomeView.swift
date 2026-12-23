@@ -50,6 +50,7 @@ struct WelcomeView: View {
         .padding(28)
         .frame(width: 560, height: 470)
         .interactiveDismissDisabled(Self.isPending)
+        .onExitCommand { if !Self.isPending { close() } }
     }
 
     private func heading(_ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
@@ -74,7 +75,7 @@ struct WelcomeView: View {
                             ForEach(option.items.prefix(5)) { item in
                                 MenuBarWidget(config: item, reading: ModuleReading.read(item, monitor: monitor, services: services), ink: .primary)
                             }
-                            if option.items.count > 5 { Text(verbatim: "+\(option.items.count - 5)").font(.callout).foregroundStyle(.secondary) }
+                            if option.items.count > 5 { Text(verbatim: "+\(option.items.count - 5)").font(.callout).foregroundStyle(.secondary).fixedSize() }
                         }
                     }
                     .padding(.horizontal, 14).frame(minHeight: 50)
@@ -116,9 +117,11 @@ struct WelcomeView: View {
             heading("Ready", "Three things worth knowing:")
             tip("command", "Press ⌘K to find anything", "Pages, apps and actions, by name.")
             tip("cursorarrow.motionlines", "Point at the curves on the Overview", "All readings share one time axis, so you see what happened at the same moment.")
-            tip("stethoscope", "Mac feels slow?", "“Why Is It Slow?” names the cause and what helps.")
+            tip("stethoscope", "Mac feels slow?", "“\(slowPage)” names the cause and what helps.")
         }
     }
+
+    private var slowPage: String { SidebarItem.pages.first { $0.item == .diagnosis }?.localizedTitle ?? "" }
 
     private func tip(_ symbol: String, _ title: LocalizedStringKey, _ note: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 14) {

@@ -80,6 +80,7 @@ struct ContentView: View {
     /// Page shown when the window opens; empty means the page that was open last.
     @AppStorage("startPage") private var startPage = ""
     @AppStorage("accentColor") private var accent = "system"
+    @AppStorage("showsBatteryPage") private var showsBatteryPage = true
     @Environment(\.uiScale) private var uiScale
 
     private let sections = ["", String(localized: "Resources"), String(localized: "Tools"), String(localized: "Maintenance")]
@@ -95,12 +96,17 @@ struct ContentView: View {
     private var tabs: [SidebarItem.Page] {
         let group = (selection ?? .overview).group
         guard group.count > 1 else { return [] }
-        return SidebarItem.visible(hidden: hiddenPages, hasBattery: hasBattery).filter { group.contains($0.item) }
+        let shown = Set(SidebarItem.visible(hidden: hiddenPages, hasBattery: hasBattery).map(\.key))
+        // The open page always has a tab, also when it is hidden and was reached through ⌘K.
+        return SidebarItem.pages.filter { group.contains($0.item) && (shown.contains($0.key) || $0.item == selection) }
     }
 
     /// The sidebar highlights the row that stands for the open page's group.
     private var sidebarSelection: Binding<SidebarItem?> {
-        Binding(get: { tabs.first?.item ?? selection }, set: { selection = $0 })
+        Binding(get: {
+            let rows = SidebarItem.sidebarPages(hidden: hiddenPages, hasBattery: hasBattery)
+            return rows.first { row in tabs.contains { $0.item == row.item } }?.item ?? selection
+        }, set: { selection = $0 })
     }
 
     @ViewBuilder private func row(_ page: SidebarItem.Page) -> some View {
@@ -193,6 +199,8 @@ struct ContentView: View {
         })
         .onAppear { selection = Self.decode(startPage.isEmpty ? stored : startPage) }
         .onDisappear { monitor.windowVisible = false }
+        // For the Go menu, which must not follow every sample. The first snapshot is still empty.
+        .onChange(of: monitor.sampleCount > 1 ? hasBattery : nil, initial: true) { _, has in if let has { showsBatteryPage = has } }
         .onChange(of: selection) { _, new in stored = Self.encode(new ?? .overview) }
         .onChange(of: services.requestedPage, initial: true) { _, page in
             guard let page else { return }

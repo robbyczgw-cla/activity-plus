@@ -86453,7 +86453,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "dernier %@"
+            "value": "sur %@"
           }
         },
         "it": {
@@ -91037,6 +91037,52 @@
         }
       }
     },
+    "“%@” names the cause and what helps.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ nennt die Ursache und was hilft."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» indica la causa y qué ayuda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » indique la cause et ce qui aide."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” indica la causa e cosa aiuta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”で、原因と対処方法がわかります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” mostra a causa e o que ajuda."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”会指出原因和解决办法。"
+          }
+        }
+      }
+    },
     "“%@” will then happen without a confirmation. Apps are asked to quit normally, so they can still ask you to save. You get a notification every time it runs.": {
       "localizations": {
         "de": {
@@ -91084,6 +91130,7 @@
       }
     },
     "“Why Is It Slow?” names the cause and what helps.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {

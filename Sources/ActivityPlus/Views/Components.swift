@@ -152,11 +152,16 @@ struct MetricHero<Figures: View, Graph: View>: View {
 
     var body: some View {
         Card {
-            HStack(alignment: .top, spacing: density.space(24)) {
-                VStack(alignment: .leading, spacing: density.cardLines) { figures }.frame(width: 250 * uiScale)
-                VStack(alignment: .leading, spacing: density.cardLines) { graph }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: density.space(24)) {
+                    VStack(alignment: .leading, spacing: density.cardLines) { figures }.frame(width: 250 * uiScale)
+                    VStack(alignment: .leading, spacing: density.cardLines) { graph }
+                        .frame(minWidth: 230, idealWidth: 230, maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                // Large text in a small window: the chart goes below instead of shrinking to a sliver.
+                VStack(alignment: .leading, spacing: density.cardLines) { figures; graph }
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

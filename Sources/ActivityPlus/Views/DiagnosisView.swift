@@ -86,19 +86,7 @@ struct DiagnosisView: View {
     }
 
     private func buildDiagnosis() {
-        var input = DiagnosisInput(
-            snapshot: monitor.snapshot,
-            recentCPU: monitor.history.cpu.values,
-            recentAppCPU: monitor.history.appCPU.mapValues(\.values)
-        )
-        if services.startupScannedAt != nil {
-            input.startupItemCount = services.startupItems.filter { !$0.isApple }.count
-        }
-        let idle = services.projects.projects.flatMap(\.servers).filter { $0.isIdle() }
-        input.idleServers = (idle.count, idle.reduce(0) { $0 + $1.memory })
-        input.slowUSB = USBLinkCheck.slowStorage()
-        input.crashSummaries = CrashStore.shared.summaries
-        input.spotlightCardShown = true
+        var input = DiagnosisInput.current(slowUSB: USBLinkCheck.slowStorage())
         input.iCloud = iCloud
         withAnimation(.snappy) { diagnosis = Diagnostician.diagnose(input) }
     }
@@ -174,5 +162,26 @@ private struct FindingCard: View {
         case .restartMac: String(localized: "Restart…")
         case .openBatterySettings: String(localized: "Battery settings")
         }
+    }
+}
+
+extension DiagnosisInput {
+    /// Everything known right now. The Overview's verdict and "Why Is It Slow?" share it, so they
+    /// agree; the page only adds iCloud, which takes seconds to read.
+    @MainActor static func current(slowUSB: [USBLinkCheck.SlowLink]) -> DiagnosisInput {
+        var input = DiagnosisInput(
+            snapshot: Monitor.shared.snapshot,
+            recentCPU: Monitor.shared.history.cpu.values,
+            recentAppCPU: Monitor.shared.history.appCPU.mapValues(\.values)
+        )
+        if AppServices.shared.startupScannedAt != nil {
+            input.startupItemCount = AppServices.shared.startupItems.filter { !$0.isApple }.count
+        }
+        let idle = AppServices.shared.projects.projects.flatMap(\.servers).filter { $0.isIdle() }
+        input.idleServers = (idle.count, idle.reduce(0) { $0 + $1.memory })
+        input.slowUSB = slowUSB
+        input.crashSummaries = CrashStore.shared.summaries
+        input.spotlightCardShown = true
+        return input
     }
 }

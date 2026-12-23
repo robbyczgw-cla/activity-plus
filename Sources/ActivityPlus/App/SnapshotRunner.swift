@@ -95,7 +95,7 @@ enum SnapshotRunner {
         }
     }
 
-    /// ACTIVITYPLUS_TEST_SEARCH=1 drives ⌘K with real key events sent to the window: type, arrow down, Return.
+    /// ACTIVITYPLUS_TEST_SEARCH=storage drives ⌘K with real key events sent to the window: type, arrow down, Return.
     private static func testSearch(to dir: String) async {
         guard let window = NSApp.windows.first(where: { $0.title == "Activity+" || $0.identifier?.rawValue.contains("main") == true }),
               let view = window.contentView else { return }
@@ -109,7 +109,7 @@ enum SnapshotRunner {
         }
         AppServices.shared.showsQuickSearch = true
         try? await Task.sleep(for: .seconds(1))
-        for (character, code) in [("s", 1), ("t", 17), ("o", 31), ("r", 15)] { await press(character, code: UInt16(code)) }
+        for character in ProcessInfo.processInfo.environment["ACTIVITYPLUS_TEST_SEARCH"] ?? "" { await press(String(character), code: 0) }
         save(view, to: "\(dir)/search-1-typed.png")
         await press("\u{F701}", code: 125)
         save(view, to: "\(dir)/search-2-down.png")

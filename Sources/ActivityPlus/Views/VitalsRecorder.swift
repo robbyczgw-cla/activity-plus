@@ -187,11 +187,12 @@ struct VerdictLine: View {
         }
         .buttonStyle(.plain)
         .help("Why Is It Slow?")
-        // Every fifth sample is often enough for a verdict, and it must not judge the first seconds after launch.
-        .task(id: monitor.sampleCount / 5) {
+        .task { if !CrashStore.shared.loaded { await CrashStore.shared.refresh() } }
+        // The first samples count one by one so the verdict is there quickly, then every fifth is enough.
+        .task(id: monitor.sampleCount < 5 ? monitor.sampleCount : 5 + monitor.sampleCount / 5) {
             guard monitor.history.cpu.values.count >= 2 else { return }
-            diagnosis = Diagnostician.diagnose(DiagnosisInput(snapshot: monitor.snapshot, recentCPU: monitor.history.cpu.values,
-                                                              recentAppCPU: monitor.history.appCPU.mapValues(\.values)))
+            let slowUSB = await Task.detached(priority: .utility) { USBLinkCheck.slowStorage() }.value
+            diagnosis = Diagnostician.diagnose(.current(slowUSB: slowUSB))
         }
     }
 }

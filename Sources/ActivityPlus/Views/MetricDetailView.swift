@@ -32,7 +32,8 @@ struct MetricDetailView: View {
 
     /// ⌘K opens this page filtered to one app.
     private func takeRequestedSearch() {
-        guard let wanted = AppServices.shared.requestedSearch else { return }
+        // Only the CPU page, where ⌘K leads: another open metric page must not take the text on the way.
+        guard metric == .cpu, let wanted = AppServices.shared.requestedSearch else { return }
         search = wanted
         AppServices.shared.requestedSearch = nil
     }
