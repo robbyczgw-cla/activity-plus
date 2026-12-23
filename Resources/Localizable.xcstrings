@@ -1626,6 +1626,58 @@
         }
       }
     },
+    "%@ (pid %@) has already quit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (PID %@) wurde bereits beendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ (pid %2$@) has already quit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (PID %@) ya se ha cerrado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (PID %@) a déjà quitté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (PID %@) è già terminato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（PID %@）はすでに終了しています。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (PID %@) já foi encerrado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（PID %@）已退出。"
+          }
+        }
+      }
+    },
     "%@ (port %@) has done nothing for %@.": {
       "localizations": {
         "de": {
@@ -4919,6 +4971,58 @@
         }
       }
     },
+    "%@ will be asked to stop. %@ and the port will be freed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wird gebeten, sich zu beenden. %@ und der Port werden frei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ will be asked to stop. %2$@ and the port will be freed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se pedirá a %@ que se detenga. Se liberarán %@ y el puerto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sera invité à s’arrêter. %@ et le port seront libérés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A %@ verrà chiesto di arrestarsi. Verranno liberati %@ e la porta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に停止を要求します。%@とポートが解放されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ será solicitado a parar. %@ e a porta serão liberados."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将请求%@停止。%@和该端口将被释放。"
+          }
+        }
+      }
+    },
     "%@ will be asked to stop. Port %@ will be freed.": {
       "extractionState": "stale",
       "localizations": {
@@ -6102,6 +6206,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld W"
+          }
+        }
+      }
+    },
+    "%lld W rated": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld W Nennleistung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld W nominales"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld W nominaux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld W nominali"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定格%lld W"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld W nominais"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "额定%lld W"
           }
         }
       }
@@ -10338,6 +10488,130 @@
         }
       }
     },
+    "%lld processes will close.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Prozess wird geschlossen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Prozesse werden geschlossen."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld process will close."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld processes will close."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld proceso se cerrará."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld procesos se cerrarán."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld processus va se fermer."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld processus vont se fermer."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld processo si chiuderà."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld processi si chiuderanno."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld個のプロセスが終了します。"
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld processo será encerrado."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld processos serão encerrados."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld个进程将被关闭。"
+          }
+        }
+      }
+    },
     "%lld processes will close. The app can ask you to save first.": {
       "localizations": {
         "de": {
@@ -10974,6 +11248,130 @@
           "stringUnit": {
             "state": "translated",
             "value": "已选择%lld项 · %@"
+          }
+        }
+      }
+    },
+    "%lld settings are replaced: menu bar, panel, alert rules, automations and performance switches. Your history stays. Activity+ restarts to apply them.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Einstellung wird ersetzt: Menüleiste, Panel, Warnregeln, Automationen und Leistungsschalter. Dein Verlauf bleibt. Activity+ startet dafür neu."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Einstellungen werden ersetzt: Menüleiste, Panel, Warnregeln, Automationen und Leistungsschalter. Dein Verlauf bleibt. Activity+ startet dafür neu."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld setting is replaced: menu bar, panel, alert rules, automations and performance switches. Your history stays. Activity+ restarts to apply it."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld settings are replaced: menu bar, panel, alert rules, automations and performance switches. Your history stays. Activity+ restarts to apply them."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Se reemplaza %lld ajuste: barra de menús, panel, reglas de alerta, automatizaciones y opciones de rendimiento. Tu historial se conserva. Activity+ se reinicia para aplicarlo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Se reemplazan %lld ajustes: barra de menús, panel, reglas de alerta, automatizaciones y opciones de rendimiento. Tu historial se conserva. Activity+ se reinicia para aplicarlos."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld réglage est remplacé : barre des menus, panneau, règles d’alerte, automatisations et options de performances. Votre historique est conservé. Activity+ redémarre pour l’appliquer."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld réglages sont remplacés : barre des menus, panneau, règles d’alerte, automatisations et options de performances. Votre historique est conservé. Activity+ redémarre pour les appliquer."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Viene sostituita %lld impostazione: barra dei menu, pannello, regole di avviso, automazioni e opzioni di prestazioni. La cronologia resta. Activity+ si riavvia per applicarla."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Vengono sostituite %lld impostazioni: barra dei menu, pannello, regole di avviso, automazioni e opzioni di prestazioni. La cronologia resta. Activity+ si riavvia per applicarle."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld個の設定（メニューバー、パネル、警告ルール、オートメーション、パフォーマンス）が置き換えられます。履歴は残ります。適用するためActivity+が再起動します。"
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ajuste é substituído: barra de menus, painel, regras de alerta, automações e opções de desempenho. Seu histórico permanece. O Activity+ reinicia para aplicá-lo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ajustes são substituídos: barra de menus, painel, regras de alerta, automações e opções de desempenho. Seu histórico permanece. O Activity+ reinicia para aplicá-los."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将替换%lld项设置：菜单栏、面板、提醒规则、自动化和性能开关。你的历史记录会保留。Activity+将重新启动以应用设置。"
           }
         }
       }
@@ -12088,6 +12486,7 @@
       }
     },
     "1 process will close.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -23057,6 +23456,52 @@
         }
       }
     },
+    "Charging at %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt mit %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando a %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge à %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In carica a %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@で充電中"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregando com %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正以%@充电"
+          }
+        }
+      }
+    },
     "Charging is slowed to keep the battery cool.": {
       "localizations": {
         "de": {
@@ -23191,6 +23636,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "电池过热或过冷时会暂停充电，并在恢复正常后自动继续。"
+          }
+        }
+      }
+    },
+    "Charging slowly: the Mac itself uses %@ of the %@ the adapter delivers.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt langsam: Der Mac selbst braucht %1$@ von den %2$@, die das Netzteil liefert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Charging slowly: the Mac itself uses %1$@ of the %2$@ the adapter delivers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga lenta: el propio Mac usa %1$@ de los %2$@ que entrega el adaptador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge lente : le Mac utilise lui-même %1$@ sur les %2$@ fournis par l’adaptateur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricarica lenta: il Mac stesso usa %1$@ dei %2$@ forniti dall’alimentatore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電が遅くなっています。電源アダプタが供給する%2$@のうち、Mac自体が%1$@を使用しています。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregamento lento: o próprio Mac usa %1$@ dos %2$@ que o adaptador fornece."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电较慢：适配器提供的%2$@中，Mac自身用去%1$@。"
           }
         }
       }
@@ -26118,6 +26615,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "未能载入所需的库"
+          }
+        }
+      }
+    },
+    "Could not pause %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte nicht angehalten werden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido pausar %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de mettre %@ en pause"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile mettere in pausa %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を一時停止できませんでした"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível pausar %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能暂停%@"
           }
         }
       }
@@ -29959,6 +30502,52 @@
         }
       }
     },
+    "Ended by macOS because the Mac ran short of memory": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von macOS beendet, weil dem Mac der Speicher ausging"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrada por macOS porque al Mac le faltaba memoria"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté par macOS parce que le Mac manquait de mémoire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminata da macOS perché al Mac stava finendo la memoria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macのメモリが不足したため、macOSにより終了されました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrado pelo macOS porque o Mac ficou sem memória"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "因Mac内存不足而被macOS终止"
+          }
+        }
+      }
+    },
     "Energy": {
       "localizations": {
         "de": {
@@ -30185,6 +30774,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "以太网"
+          }
+        }
+      }
+    },
+    "Even as one item they don't fit next to the notch, so the menu bar shows the first %lld. The panel has them all.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch als ein Objekt passen sie nicht neben die Notch, deshalb zeigt die Menüleiste die ersten %lld. Im Panel sind alle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ni siquiera como un solo ítem caben junto a la muesca, así que la barra de menús muestra los primeros %lld. El panel los tiene todos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Même réunis en un seul élément, ils ne tiennent pas à côté de l’encoche : la barre des menus affiche les %lld premiers. Le panneau les contient tous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche come elemento unico non entrano accanto al notch, quindi la barra dei menu mostra i primi %lld. Il pannello li contiene tutti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1つの項目にまとめてもノッチの横に収まらないため、メニューバーには最初の%lld個を表示します。パネルにはすべて表示されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesmo como um único item, eles não cabem ao lado do notch; a barra de menus mostra os primeiros %lld. O painel tem todos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使合并为一项，刘海旁也放不下，因此菜单栏仅显示前%lld个。面板中会显示全部。"
           }
         }
       }
@@ -32401,6 +33036,7 @@
       }
     },
     "Force quit": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -32442,6 +33078,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "强制退出"
+          }
+        }
+      }
+    },
+    "Force quit %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sofort beenden?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Forzar la salida de %@?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forcer %@ à quitter ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forzare l’uscita da %@?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を強制終了しますか？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forçar o encerramento de %@?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要强制退出%@吗？"
           }
         }
       }
@@ -36605,6 +37287,58 @@
         }
       }
     },
+    "It froze for %@ at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hing %@ lang, ab %@ Uhr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "It froze for %1$@ at %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se bloqueó durante %@ a las %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocage pendant %@, à %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si è bloccata per %@ alle %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@に%1$@間フリーズしました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travou por %@ às %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在%2$@卡住了%1$@。"
+          }
+        }
+      }
+    },
     "It grows by about %@ per hour and will be at %@ in 2 hours. Restarting it frees the memory.": {
       "localizations": {
         "de": {
@@ -37114,6 +37848,104 @@
           "stringUnit": {
             "state": "translated",
             "value": "它在后台使用的资源超出了macOS的允许范围"
+          }
+        }
+      }
+    },
+    "It was stuck in %@, waiting in %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blockiert in %@, wartend in %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "It was stuck in %1$@, waiting in %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estaba atascada en %@, esperando en %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqué dans %@, en attente dans %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Era ferma in %@, in attesa in %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@で停止し、%@で待機していました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estava presa em %@, aguardando em %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡在%@，正在%@中等待。"
+          }
+        }
+      }
+    },
+    "It was waiting in %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartete in %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estaba esperando en %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente dans %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Era in attesa in %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@で待機していました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estava aguardando em %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在%@中等待。"
           }
         }
       }
@@ -40272,6 +41104,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "查询地址对应的名称（会发送DNS查询）。默认关闭。"
+          }
+        }
+      }
+    },
+    "Losing %@ although plugged in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verliert %@ trotz Netzteil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pierde %@ aunque está enchufado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perd %@ bien que branché"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perde %@ anche se collegato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電源に接続中ですが%@減少しています"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perdendo %@ mesmo conectado"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已接通电源，但仍在消耗%@"
           }
         }
       }
@@ -54772,6 +55650,52 @@
         }
       }
     },
+    "Process %@ will close.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prozess %@ wird geschlossen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proceso %@ se cerrará."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le processus %@ va se fermer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il processo %@ si chiuderà."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロセス%@が終了します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O processo %@ será encerrado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进程%@将被关闭。"
+          }
+        }
+      }
+    },
     "Processes grouped into the apps they belong to, so 40 helper processes of a browser show as one line. Click the arrow to see the processes inside.": {
       "localizations": {
         "de": {
@@ -57963,6 +58887,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "替换并重新启动"
+          }
+        }
+      }
+    },
+    "Replace your settings with \"%@\"?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Einstellungen durch „%@“ ersetzen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Reemplazar tus ajustes por «%@»?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer vos réglages par « %@ » ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituire le impostazioni con “%@”?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を“%@”で置き換えますか？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituir seus ajustes por “%@”?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要用“%@”替换你的设置吗？"
           }
         }
       }
@@ -64073,7 +65043,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ruhezustand & Batterieverbrauch"
+            "value": "Ruhezustand & Batterie"
           }
         },
         "es": {
@@ -66058,6 +67028,58 @@
         }
       }
     },
+    "Stop %@ on port %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ auf Port %@ stoppen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Stop %1$@ on port %2$@?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Detener %@ en el puerto %@?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter %@ sur le port %@ ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrestare %@ sulla porta %@?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポート%2$@の%1$@を停止しますか？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar %@ na porta %@?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要停止端口%2$@上的%1$@吗？"
+          }
+        }
+      }
+    },
     "Stop %@?": {
       "localizations": {
         "de": {
@@ -68027,6 +69049,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "App或工具为加快运行而保留的临时文件；需要时会重新生成。"
+          }
+        }
+      }
+    },
+    "Test stopped.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test gestoppt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba detenida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test arrêté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test interrotto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テストを停止しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste interrompido."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试已停止。"
           }
         }
       }
@@ -71159,6 +72227,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "测试无法写入磁盘：%@"
+          }
+        }
+      }
+    },
+    "The test did not finish. Try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Test wurde nicht fertig. Versuche es noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prueba no ha terminado. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le test ne s’est pas terminé. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il test non è terminato. Riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テストが完了しませんでした。もう一度お試しください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teste não terminou. Tente novamente."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试未完成。请重试。"
           }
         }
       }
@@ -75697,6 +76811,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "VPN"
+          }
+        }
+      }
+    },
+    "VPN \"%@\" disconnected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN „%@“ getrennt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN «%@» desconectada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN « %@ » déconnecté"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN “%@” disconnessa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN“%@”が切断されました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN “%@” desconectada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN“%@”已断开连接"
           }
         }
       }
@@ -81466,6 +82626,52 @@
         }
       }
     },
+    "charging": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lädt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cargando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en charge"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in carica"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電中"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "carregando"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在充电"
+          }
+        }
+      }
+    },
     "checking…": {
       "localizations": {
         "de": {
@@ -81836,6 +83042,7 @@
       }
     },
     "floor": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -82205,6 +83412,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "卡死"
+          }
+        }
+      }
+    },
+    "full in %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voll in %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "llena en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pleine dans %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "completa tra %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フル充電まで%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cheia em %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@后充满"
           }
         }
       }
@@ -84028,6 +85281,150 @@
         }
       }
     },
+    "macOS did not allow Activity+ to pause it (pid %@).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS hat Activity+ nicht erlaubt, ihn anzuhalten (PID %@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS no ha permitido que Activity+ lo pause (PID %@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS n’a pas autorisé Activity+ à le mettre en pause (PID %@)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS non ha consentito ad Activity+ di metterlo in pausa (PID %@)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSがActivity+による一時停止を許可しませんでした（PID %@）。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS não permitiu que o Activity+ o pausasse (PID %@)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS不允许Activity+暂停它（PID %@）。"
+          }
+        }
+      }
+    },
+    "macOS did not allow Activity+ to stop %@ (pid %@).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS hat Activity+ nicht erlaubt, %@ zu beenden (PID %@)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "macOS did not allow Activity+ to stop %1$@ (pid %2$@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS no ha permitido que Activity+ detenga %@ (PID %@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS n’a pas autorisé Activity+ à arrêter %@ (PID %@)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS non ha consentito ad Activity+ di terminare %@ (PID %@)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSがActivity+による%@の終了を許可しませんでした（PID %@）。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS não permitiu que o Activity+ encerrasse %@ (PID %@)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS不允许Activity+终止%@（PID %@）。"
+          }
+        }
+      }
+    },
+    "macOS did not allow Activity+ to stop %@. It belongs to another user or to the system.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS hat Activity+ nicht erlaubt, %@ zu beenden. Es gehört einem anderen Benutzer oder dem System."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS no ha permitido que Activity+ detenga %@. Pertenece a otro usuario o al sistema."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS n’a pas autorisé Activity+ à arrêter %@. Il appartient à un autre utilisateur ou au système."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS non ha consentito ad Activity+ di terminare %@. Appartiene a un altro utente o al sistema."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSがActivity+による%@の終了を許可しませんでした。ほかのユーザまたはシステムのものです。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS não permitiu que o Activity+ encerrasse %@. Pertence a outro usuário ou ao sistema."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS不允许Activity+终止%@。它属于其他用户或系统。"
+          }
+        }
+      }
+    },
     "macOS did not answer.": {
       "localizations": {
         "de": {
@@ -85173,6 +86570,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "自Activity+启动起测得， "
+          }
+        }
+      }
+    },
+    "measured since Activity+ started, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gemessen seit dem Start von Activity+, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "medido desde el inicio de Activity+, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mesuré depuis le démarrage d’Activity+, %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "misurato dall’avvio di Activity+, %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity+の起動（%@）以降の測定"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "medido desde o início do Activity+, %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自Activity+启动（%@）起测量"
           }
         }
       }
@@ -86452,6 +87895,52 @@
         }
       }
     },
+    "resting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ruht"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en reposo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "au repos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a riposo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em repouso"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静置中"
+          }
+        }
+      }
+    },
     "seconds since start": {
       "localizations": {
         "de": {
@@ -86546,7 +88035,6 @@
       }
     },
     "since %@": {
-      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -86777,6 +88265,7 @@
       }
     },
     "t": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -87269,6 +88758,7 @@
       }
     },
     "v": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {

@@ -31,7 +31,7 @@ enum ProcessActions {
         let ordered = app.processes.sorted { $0.pid > $1.pid }
         let failures = ordered.filter { !signal($0, force: force) }
         if failures.count == ordered.count, !ordered.isEmpty {
-            return .denied("macOS did not allow Activity+ to stop \(app.name). It belongs to another user or to the system.")
+            return .denied(String(localized: "macOS did not allow Activity+ to stop \(app.name). It belongs to another user or to the system."))
         }
         return .done
     }
@@ -39,7 +39,7 @@ enum ProcessActions {
     @discardableResult
     static func quit(_ process: ProcessSample, force: Bool) -> Outcome {
         guard isSame(process) else {
-            return .denied("\(process.name) (pid \(process.pid)) has already quit.")
+            return .denied(String(localized: "\(process.name) (pid \(String(process.pid))) has already quit."))
         }
         // A paused process ignores a polite quit until it runs again.
         if process.isPaused { kill(process.pid, SIGCONT) }
@@ -49,7 +49,7 @@ enum ProcessActions {
         }
         return signal(process, force: force)
             ? .done
-            : .denied("macOS did not allow Activity+ to stop \(process.name) (pid \(process.pid)).")
+            : .denied(String(localized: "macOS did not allow Activity+ to stop \(process.name) (pid \(String(process.pid)))."))
     }
 
     /// Signals the process only if it is still the one the user saw: pids get reused, and the

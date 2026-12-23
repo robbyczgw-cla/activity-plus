@@ -118,6 +118,7 @@ struct NetworkUsageTests {
         #expect(!NetworkUsageAttribution.isTrackedInterface("en0", flags: UInt32(IFF_LOOPBACK)))
 
         #expect(NetworkUsageAttribution.classify(interfaceID: "en0", displayName: "Wi-Fi", wifiInterfaceID: "en0") == .wifi)
+        #expect(NetworkUsageAttribution.classify(interfaceID: "en0", displayName: "WLAN") == .wifi)
         #expect(NetworkUsageAttribution.classify(interfaceID: "en5", displayName: "Thunderbolt Ethernet") == .ethernet)
         #expect(NetworkUsageAttribution.classify(interfaceID: "en7", displayName: "iPhone USB") == .hotspot)
         #expect(NetworkUsageAttribution.classify(interfaceID: "pdp_ip0", displayName: "Cellular") == .hotspot)

@@ -25,27 +25,29 @@ struct BigNumber: View {
     }
 }
 
+/// A small curve without axes, drawn as a plain path: Swift Charts would rebuild scales and marks on every sample.
 struct Sparkline: View {
     let values: [Double]
     var tint: Color = .accentColor
     var maxValue: Double?
 
     var body: some View {
-        let floor = domain.lowerBound
-        Chart(Array(values.enumerated()), id: \.offset) { point in
-            // Fill down to the bottom of the visible scale, not to zero, so zoomed-in series keep their shape.
-            AreaMark(x: .value("t", point.offset), yStart: .value("floor", floor), yEnd: .value("v", point.element))
-                .foregroundStyle(tint.opacity(0.18).gradient)
-                .interpolationMethod(.monotone)
-            LineMark(x: .value("t", point.offset), y: .value("v", point.element))
-                .foregroundStyle(tint)
-                .lineStyle(StrokeStyle(lineWidth: 1.5))
-                .interpolationMethod(.monotone)
+        let points = Self.reduced(values), domain = domain
+        ZStack {
+            // Filled down to the bottom of the visible scale, not to zero, so zoomed-in series keep their shape.
+            SparklineShape(values: points, domain: domain, closed: true).fill(tint.opacity(0.18).gradient)
+            SparklineShape(values: points, domain: domain, closed: false)
+                .stroke(tint, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .chartYScale(domain: domain)
-        .chartXScale(domain: 0...max(values.count - 1, 1))
+        .accessibilityHidden(true)      // the figure next to it says the same
+    }
+
+    /// At most 150 points; each keeps its bucket's maximum, so short spikes stay visible. Buckets are aligned to
+    /// the newest sample.
+    static func reduced(_ values: [Double], limit: Int = 150) -> [Double] {
+        guard values.count > limit else { return values }
+        let step = Int((Double(values.count) / Double(limit)).rounded(.up))
+        return stride(from: values.count, to: 0, by: -step).map { end in values[max(0, end - step)..<end].max() ?? 0 }.reversed()
     }
 
     /// Fixed scales (percentages) start at 0; free scales hug the data so flat series stay readable.
@@ -55,6 +57,41 @@ struct Sparkline: View {
         let low = values.min() ?? 0
         let pad = max((high - low) * 0.2, high * 0.05, 0.000_1)
         return max(0, low - pad)...(high + pad)
+    }
+}
+
+private struct SparklineShape: Shape {
+    let values: [Double]
+    let domain: ClosedRange<Double>
+    let closed: Bool
+
+    func path(in rect: CGRect) -> Path {
+        guard values.count > 1 else { return Path() }
+        let span = domain.upperBound - domain.lowerBound
+        let dx = rect.width / CGFloat(values.count - 1)
+        let points = values.enumerated().map { i, v in
+            CGPoint(x: rect.minX + CGFloat(i) * dx, y: rect.maxY - CGFloat(min(1, max(0, (v - domain.lowerBound) / span))) * rect.height)
+        }
+        // Monotone cubic: a smooth line that never overshoots its samples.
+        let slopes = zip(points, points.dropFirst()).map { ($1.y - $0.y) / dx }
+        let tangents = points.indices.map { i -> CGFloat in
+            guard i > 0, i < slopes.count else { return i == 0 ? slopes[0] : slopes[slopes.count - 1] }
+            let a = slopes[i - 1], b = slopes[i]
+            return a * b <= 0 ? 0 : 2 * a * b / (a + b)
+        }
+        var path = Path()
+        path.move(to: points[0])
+        for i in 1..<points.count {
+            path.addCurve(to: points[i],
+                          control1: CGPoint(x: points[i - 1].x + dx / 3, y: points[i - 1].y + tangents[i - 1] * dx / 3),
+                          control2: CGPoint(x: points[i].x - dx / 3, y: points[i].y - tangents[i] * dx / 3))
+        }
+        if closed {
+            path.addLine(to: CGPoint(x: points[points.count - 1].x, y: rect.maxY))
+            path.addLine(to: CGPoint(x: points[0].x, y: rect.maxY))
+            path.closeSubpath()
+        }
+        return path
     }
 }
 
@@ -71,7 +108,8 @@ struct UsageBar: View {
             }
         }
         .frame(height: 5)
-        .animation(.smooth, value: fraction)
+        // No implicit animation: with one bar per app row, every sample kept the whole window redrawing at the
+        // display's refresh rate for half a second, mostly for movements smaller than a pixel.
     }
 }
 
@@ -153,6 +191,8 @@ struct LiveChart: View {
     var format: (Double) -> String
     var maxValue: Double?
     var interval: TimeInterval
+    /// Grid lines at quarters of `maxValue`: memory comes in powers of two, where round decimal steps read "9.31 GB".
+    var quarters = false
     @Environment(\.uiScale) private var scale
     @AppStorage("chartMinutes") private var minutes = 10
 
@@ -197,7 +237,7 @@ struct LiveChart: View {
         }
         .chartYScale(domain: 0...max(maxValue ?? (lines.flatMap(\.values).max() ?? 1) * 1.1, 0.000_1))
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
+            AxisMarks(position: .trailing, values: yValues) { value in
                 AxisGridLine()
                 AxisValueLabel { if let v = value.as(Double.self) { axisText(Text(format(v))) } }
             }
@@ -214,6 +254,11 @@ struct LiveChart: View {
         }
         .chartLegend(lines.count > 1 ? .visible : .hidden)
         .chartForegroundStyleScale(domain: lines.map(\.name), range: lines.map(\.color))
+    }
+
+    private var yValues: AxisMarkValues {
+        guard quarters, let maxValue else { return .automatic(desiredCount: 4) }
+        return .stride(by: maxValue / 4)
     }
 
     /// Axis labels keep the Charts default at Standard and follow the text size otherwise.

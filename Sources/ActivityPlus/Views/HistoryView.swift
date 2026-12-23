@@ -38,7 +38,7 @@ struct HistoryView: View {
                     total(String(localized: "Downloaded today"), Format.storage(UInt64(today.received)), .teal)
                     total(String(localized: "Downloaded, 7 days"), Format.storage(UInt64(week.received)), .teal)
                     total(String(localized: "Uploaded, 7 days"), Format.storage(UInt64(week.sent)), .indigo)
-                    if today.energyWh > 0 { total(String(localized: "Energy today"), String(format: String(localized: "%.0f Wh"), today.energyWh), .green) }
+                    if today.energyWh > 0 { total(String(localized: "Energy today"), String(format: String(localized: "%.0f Wh"), locale: Format.locale, today.energyWh), .green) }
                 }
 
                 Card {
@@ -229,7 +229,7 @@ struct HistoryView: View {
         case .cpu, .gpu: Format.percent(value(app), decimals: 1) + String(localized: " avg")
         case .memory: Format.memory(UInt64(app.averageMemory)) + String(localized: " avg")
         case .disk, .network: Format.storage(UInt64(value(app)))
-        case .energy: String(format: String(localized: "%.1f Wh"), app.energyWh)
+        case .energy: String(format: String(localized: "%.1f Wh"), locale: Format.locale, app.energyWh)
         }
     }
 

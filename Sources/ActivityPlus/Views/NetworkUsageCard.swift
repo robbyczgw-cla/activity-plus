@@ -157,7 +157,7 @@ struct NetworkUsageCard: View {
                 AxisGridLine()
                 AxisValueLabel {
                     if let v = value.as(Double.self) {
-                        Text(Format.storage(UInt64(max(0, v)))).appFont(.caption2).monospacedDigit()
+                        Text(Format.storage(UInt64(max(0, v)))).appFont(.caption2).monospacedDigit().fixedSize()
                     }
                 }
             }
@@ -168,9 +168,9 @@ struct NetworkUsageCard: View {
                 AxisValueLabel {
                     if let date = value.as(Date.self) {
                         if range == .days7 {
-                            Text(date.formatted(.dateTime.weekday(.abbreviated))).appFont(.caption2)
+                            Text(date.formatted(.dateTime.weekday(.abbreviated))).appFont(.caption2).fixedSize()
                         } else {
-                            Text(date.formatted(.dateTime.month(.abbreviated).day())).appFont(.caption2)
+                            Text(date.formatted(.dateTime.month(.abbreviated).day())).appFont(.caption2).fixedSize()
                         }
                     }
                 }

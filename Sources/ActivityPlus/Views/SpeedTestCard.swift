@@ -31,7 +31,7 @@ struct SpeedTestCard: View {
                     Text("Measured \(latest.date.formatted(date: .abbreviated, time: .shortened))").appFont(.caption).foregroundStyle(.secondary)
                 }
                 if results.count > 1 {
-                    Text(String(localized: "Earlier: ") + results.dropFirst().prefix(4).map { String(format: String(localized: "%.0f / %.0f MB/s"), $0.writeMBps, $0.readMBps) }.joined(separator: ", "))
+                    Text(String(localized: "Earlier: ") + results.dropFirst().prefix(4).map { String(format: String(localized: "%.0f / %.0f MB/s"), locale: Format.locale, $0.writeMBps, $0.readMBps) }.joined(separator: ", "))
                         .appFont(.caption).foregroundStyle(.tertiary)
                 }
             } else if !running {
@@ -45,7 +45,7 @@ struct SpeedTestCard: View {
     private func figure(_ title: String, _ mbps: Double) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(LocalizedStringKey(title)).appFont(.caption).foregroundStyle(.secondary)
-            BigNumber(text: mbps >= 1000 ? String(format: String(localized: "%.2f GB/s"), mbps / 1000) : String(format: String(localized: "%.0f MB/s"), mbps), size: 26)
+            BigNumber(text: mbps >= 1000 ? String(format: String(localized: "%.2f GB/s"), locale: Format.locale, mbps / 1000) : String(format: String(localized: "%.0f MB/s"), locale: Format.locale, mbps), size: 26)
         }
     }
 

@@ -119,7 +119,7 @@ private struct SessionRow: View {
             Group {
                 Text("⌀ \(Format.percent(session.averageCPU))").textColumn(width: 80, alignment: .trailing)
                 Text(Format.memory(UInt64(session.peakMemory))).textColumn(width: 80, alignment: .trailing)
-                Text(session.energyWh > 0 ? String(format: String(localized: "%.1f Wh"), session.energyWh) : "–").textColumn(width: 70, alignment: .trailing)
+                Text(session.energyWh > 0 ? String(format: String(localized: "%.1f Wh"), locale: Format.locale, session.energyWh) : "–").textColumn(width: 70, alignment: .trailing)
             }
             .appFont(.callout).monospacedDigit().foregroundStyle(.secondary)
         }
@@ -190,7 +190,7 @@ private struct SessionDetail: View {
                             Text(Format.percent(app.averageCPU)).textColumn(width: 70, alignment: .trailing)
                             Text(Format.percent(app.peakCPU)).textColumn(width: 80, alignment: .trailing)
                             Text(Format.memory(UInt64(app.peakMemory))).textColumn(width: 100, alignment: .trailing)
-                            Text(app.energyWh > 0.005 ? String(format: String(localized: "%.2f Wh"), app.energyWh) : "–").textColumn(width: 70, alignment: .trailing)
+                            Text(app.energyWh > 0.005 ? String(format: String(localized: "%.2f Wh"), locale: Format.locale, app.energyWh) : "–").textColumn(width: 70, alignment: .trailing)
                         }
                         .appFont(.callout).monospacedDigit()
                     }
@@ -222,7 +222,7 @@ private struct SessionDetail: View {
             line(String(localized: "Average CPU"), Format.percent(s.averageCPU), reference.map { delta(s.averageCPU, $0.averageCPU) { Format.percent($0) } })
             line("Peak CPU", Format.percent(s.peakCPU), nil)
             line("Peak memory", Format.memory(UInt64(s.peakMemory)), reference.map { delta(s.peakMemory, $0.peakMemory) { Format.memory(UInt64($0)) } })
-            if s.energyWh > 0 { line("Energy", String(format: String(localized: "%.1f Wh"), s.energyWh), reference.map { delta(s.energyWh, $0.energyWh) { String(format: String(localized: "%.1f Wh"), $0) } }) }
+            if s.energyWh > 0 { line("Energy", String(format: String(localized: "%.1f Wh"), locale: Format.locale, s.energyWh), reference.map { delta(s.energyWh, $0.energyWh) { String(format: String(localized: "%.1f Wh"), locale: Format.locale, $0) } }) }
             line("Disk", Format.storage(UInt64(s.diskBytes)), nil)
             line("Network", Format.storage(UInt64(s.networkBytes)), nil)
         }

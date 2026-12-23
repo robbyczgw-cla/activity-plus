@@ -28,8 +28,11 @@ struct InsightTests {
 
     @Test func sustainedCPUAboveNormal() {
         let anomalies = AnomalyDetector.detect(apps: [app(cpu: 60)], baselines: [baseline.appID: baseline],
-                                               recentCPU: [baseline.appID: Array(repeating: 55, count: 40)])
+                                               recentCPU: [baseline.appID: Array(repeating: 120, count: 40)])
         #expect(anomalies.contains { $0.kind == .cpu })
+        // 18 times the usual, but half a core: nobody notices, so nobody is told.
+        #expect(AnomalyDetector.detect(apps: [app(cpu: 55)], baselines: [baseline.appID: baseline],
+                                       recentCPU: [baseline.appID: Array(repeating: 55, count: 40)]).isEmpty)
     }
 
     @Test func steadyGrowthIsALeak() {

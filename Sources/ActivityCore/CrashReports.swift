@@ -88,11 +88,17 @@ public enum CrashReportParser {
         let version = (header["app_version"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? (bundleInfo?["CFBundleShortVersionString"] as? String)
         let date = parseDate(header["timestamp"] as? String) ?? parseDate(body["captureTime"] as? String) ?? modified
 
-        // Memory pressure kills are written as "JetsamEvent" reports about the whole system; the app that was killed is the largest process.
+        // "JetsamEvent" reports list every running process. Only the ones macOS ended carry a "reason";
+        // "largestProcess" is merely the biggest one and usually kept running, so it must not be blamed.
         if fileName.hasPrefix("JetsamEvent") {
-            guard let largest = body["largestProcess"] as? String, !largest.isEmpty else { return nil }
-            return CrashReport(path: path, appName: largest, bundleID: nil, appVersion: nil, date: date, kind: .crash,
-                               exceptionType: nil, signal: nil, terminationNamespace: "JETSAM", terminationIndicator: "Jetsam")
+            let ended = (body["processes"] as? [[String: Any]] ?? []).filter {
+                guard let reason = $0["reason"] as? String else { return false }
+                return !reason.contains("idle-exit")     // unused services macOS tidies away
+            }
+            guard let main = ended.max(by: { ($0["rpages"] as? Int ?? 0) < ($1["rpages"] as? Int ?? 0) }),
+                  let name = main["name"] as? String, !name.isEmpty, let reason = main["reason"] as? String else { return nil }
+            return CrashReport(path: path, appName: name, bundleID: nil, appVersion: nil, date: date, kind: .crash,
+                               exceptionType: nil, signal: nil, terminationNamespace: "JETSAM", terminationIndicator: reason)
         }
 
         let exception = body["exception"] as? [String: Any]
@@ -181,6 +187,10 @@ public enum CrashReportParser {
     public static func plainReason(exceptionType: String?, signal: String?, namespace: String?, indicator: String?) -> String {
         let ns = namespace?.uppercased() ?? ""
         let ind = indicator?.lowercased() ?? ""
+        // Over its own limit, or ended because the whole Mac was short of memory: only the first is the app's fault.
+        if ns == "JETSAM", !ind.isEmpty, !ind.contains("per-process-limit"), !ind.contains("highwater"), !ind.contains("jetsam") {
+            return String(localized: "Ended by macOS because the Mac ran short of memory")
+        }
         if ns == "JETSAM" || ind.contains("jetsam") || ind.contains("memory limit") {
             return String(localized: "Killed for using too much memory (jetsam)")
         }

@@ -202,8 +202,8 @@ struct BatteryLedgerCard: View {
 
     private func trendValue(_ trend: BatteryTrend) -> String {
         let healthText = String(format: "%+.1f %%", locale: Format.locale, trend.healthDeltaPercent)
-        let capText = String(format: "%+d mAh", trend.capacityDeltaMAh)
-        let cyclesText = String(format: "%+d", trend.cyclesDelta)
+        let capText = String(format: "%+d mAh", locale: Format.locale, trend.capacityDeltaMAh)
+        let cyclesText = String(format: "%+d", locale: Format.locale, trend.cyclesDelta)
         return String(localized: "\(healthText) · \(capText) · \(cyclesText) cycles")
     }
 

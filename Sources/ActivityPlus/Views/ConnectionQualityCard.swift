@@ -31,9 +31,9 @@ struct ConnectionQualityCard: View {
                             if ping.isOutage {
                                 Text("No answer").appFont(.title3, weight: .semibold).foregroundStyle(.red)
                             } else {
-                                Text(ping.averageMs.map { String(format: String(localized: "%.0f ms"), $0) } ?? "–").appFont(.title3, weight: .semibold).monospacedDigit()
+                                Text(ping.averageMs.map { String(format: String(localized: "%.0f ms"), locale: Format.locale, $0) } ?? "–").appFont(.title3, weight: .semibold).monospacedDigit()
                             }
-                            Text("jitter \(ping.jitterMs.map { String(format: "%.0f ms", $0) } ?? "–") · loss \(Int(ping.lossPercent.rounded())) %")
+                            Text("jitter \(ping.jitterMs.map { String(format: "%.0f ms", locale: Format.locale, $0) } ?? "–") · loss \(Int(ping.lossPercent.rounded())) %")
                                 .appFont(.caption).foregroundStyle(ping.lossPercent > 0 ? .orange : .secondary).monospacedDigit()
                         }
                     }

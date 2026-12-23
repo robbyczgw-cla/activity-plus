@@ -31,7 +31,7 @@ struct WeeklyReportView: View {
                         totals(report)
                         if !report.biggestIncreases.isEmpty { increases(report) }
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: density.grid)], spacing: density.grid) {
-                            ranking(String(localized: "Most energy"), "bolt", .green, report.topEnergy) { String(format: String(localized: "%.1f Wh"), $0.energyWh) }
+                            ranking(String(localized: "Most energy"), "bolt", .green, report.topEnergy) { String(format: String(localized: "%.1f Wh"), locale: Format.locale, $0.energyWh) }
                             ranking(String(localized: "Most memory (average)"), "memorychip", .purple, report.topMemory) { Format.memory(UInt64($0.averageMemory)) }
                             ranking(String(localized: "Most CPU (average)"), "cpu", .blue, report.topCPU) { Format.percent($0.averageCPU, decimals: 1) }
                             ranking(String(localized: "Most network"), "network", .teal, report.topNetwork) { Format.storage(UInt64($0.networkBytes)) }
@@ -49,7 +49,7 @@ struct WeeklyReportView: View {
 
     private func totals(_ r: WeeklyReport) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: density.space(12))], spacing: density.space(12)) {
-            comparison("Energy", String(format: String(localized: "%.0f Wh"), r.totals.energyWh), r.totals.energyWh, r.previousTotals.energyWh, r.hasPreviousWeek)
+            comparison("Energy", String(format: String(localized: "%.0f Wh"), locale: Format.locale, r.totals.energyWh), r.totals.energyWh, r.previousTotals.energyWh, r.hasPreviousWeek)
             comparison(String(localized: "Written to disk"), Format.storage(UInt64(r.totals.diskWritten)), r.totals.diskWritten, r.previousTotals.diskWritten, r.hasPreviousWeek)
             comparison(String(localized: "Downloaded"), Format.storage(UInt64(r.totals.received)), r.totals.received, r.previousTotals.received, r.hasPreviousWeek)
             comparison(String(localized: "Average CPU"), Format.percent(r.totals.averageCPU), r.totals.averageCPU, r.previousTotals.averageCPU, r.hasPreviousWeek)
@@ -79,7 +79,7 @@ struct WeeklyReportView: View {
                     icon(change.bundlePath)
                     Text(change.name)
                     Spacer()
-                    Text(String(format: String(localized: "%.1f → %.1f Wh (%.1f×)"), change.before, change.now, change.factor)).monospacedDigit().foregroundStyle(.secondary)
+                    Text(String(format: String(localized: "%.1f → %.1f Wh (%.1f×)"), locale: Format.locale, change.before, change.now, change.factor)).monospacedDigit().foregroundStyle(.secondary)
                 }
             }
         }

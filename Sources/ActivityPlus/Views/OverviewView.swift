@@ -145,7 +145,7 @@ struct OverviewView: View {
                     CardHeader(title: "Temperatures", systemImage: "thermometer.medium", tint: SensorsView.color(for: temperature),
                                trailing: s.thermal.rawValue)
                     BigNumber(text: Format.temperature(temperature))
-                    Sparkline(values: h.cpuTemperature.values, tint: .red).frame(height: 38)
+                    Sparkline(values: h.cpuTemperature.values, tint: SensorsView.color(for: temperature)).frame(height: 38)
                     if let gpu = s.sensors.gpuTemperature { StatLine(label: "GPU", value: Format.temperature(gpu)) }
                     ForEach(s.sensors.fans.prefix(2), id: \.name) { fan in
                         StatLine(label: fan.name, value: String(localized: "\(Int(fan.rpm)) rpm"))

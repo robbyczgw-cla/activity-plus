@@ -95,7 +95,7 @@ struct ModuleReading {
                 r.text = Format.percent(b.percent)
                 // Like Stats: the charging speed is the more interesting figure while it changes.
                 if config.batteryShowsPower, abs(b.batteryPower) >= 1, b.isCharging || !b.isPluggedIn || b.drainsWhilePluggedIn {
-                    r.text = String(format: "%+.0f W", b.batteryPower)
+                    r.text = String(format: "%+.0f W", locale: Format.locale, b.batteryPower)
                 }
                 r.level = b.percent / 100
                 r.power = b.isCharging ? .charging : (b.isPluggedIn ? .pluggedIn : .none)

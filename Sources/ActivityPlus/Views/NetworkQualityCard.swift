@@ -27,18 +27,18 @@ struct NetworkQualityCard: View {
 
             if let latest = history.first {
                 HStack(alignment: .top, spacing: 34) {
-                    figure("Download", String(format: "%.0f", latest.downloadMbps), "Mbit/s")
-                    figure("Upload", String(format: "%.0f", latest.uploadMbps), "Mbit/s")
+                    figure("Download", String(format: "%.0f", locale: Format.locale, latest.downloadMbps), "Mbit/s")
+                    figure("Upload", String(format: "%.0f", locale: Format.locale, latest.uploadMbps), "Mbit/s")
                     figure("Responsiveness",
-                           latest.responsivenessRPM.map { String(format: "%.0f", $0) } ?? "–",
+                           latest.responsivenessRPM.map { String(format: "%.0f", locale: Format.locale, $0) } ?? "–",
                            latest.rating.map { "RPM · \($0.label)" } ?? "RPM")
-                    figure("Idle latency", latest.idleLatencyMs.map { String(format: "%.0f", $0) } ?? "–", "ms")
+                    figure("Idle latency", latest.idleLatencyMs.map { String(format: "%.0f", locale: Format.locale, $0) } ?? "–", "ms")
                     Spacer()
                     Text("Measured \(latest.date.formatted(date: .abbreviated, time: .shortened))")
                         .appFont(.caption).foregroundStyle(.secondary)
                 }
                 if let down = latest.downloadRPM, let up = latest.uploadRPM {
-                    Text(String(format: "Responsiveness while downloading %.0f RPM, while uploading %.0f RPM", down, up))
+                    Text(String(format: "Responsiveness while downloading %.0f RPM, while uploading %.0f RPM", locale: Format.locale, down, up))
                         .appFont(.caption).foregroundStyle(.tertiary)
                 }
             }
@@ -54,9 +54,9 @@ struct NetworkQualityCard: View {
                     HStack(spacing: 18) {
                         Text(result.date.formatted(date: .abbreviated, time: .shortened))
                             .frame(width: 150, alignment: .leading)
-                        Text(String(format: "↓ %.0f Mbit/s", result.downloadMbps)).frame(width: 110, alignment: .leading)
-                        Text(String(format: "↑ %.0f Mbit/s", result.uploadMbps)).frame(width: 110, alignment: .leading)
-                        Text(result.responsivenessRPM.map { String(format: "%.0f RPM", $0) } ?? "–")
+                        Text(String(format: "↓ %.0f Mbit/s", locale: Format.locale, result.downloadMbps)).frame(width: 110, alignment: .leading)
+                        Text(String(format: "↑ %.0f Mbit/s", locale: Format.locale, result.uploadMbps)).frame(width: 110, alignment: .leading)
+                        Text(result.responsivenessRPM.map { String(format: "%.0f RPM", locale: Format.locale, $0) } ?? "–")
                             .frame(width: 80, alignment: .leading)
                         Text(result.rating?.label ?? "").foregroundStyle(.secondary)
                         Spacer()
@@ -86,7 +86,7 @@ struct NetworkQualityCard: View {
                 history = NetworkQuality.history(adding: result, to: history)
                 save()
             } else {
-                message = run.isCancelled ? "Test stopped." : "The test did not finish. Try again."
+                message = run.isCancelled ? String(localized: "Test stopped.") : String(localized: "The test did not finish. Try again.")
             }
         }
     }

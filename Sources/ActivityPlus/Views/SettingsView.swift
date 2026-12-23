@@ -113,10 +113,10 @@ private struct GeneralSettings: View {
             return
         }
         let confirm = NSAlert()
-        confirm.messageText = "Replace your settings with \"\(url.lastPathComponent)\"?"
-        confirm.informativeText = "\(settings.count) settings are replaced: menu bar, panel, alert rules, automations and performance switches. Your history stays. Activity+ restarts to apply them."
+        confirm.messageText = String(localized: "Replace your settings with \"\(url.lastPathComponent)\"?")
+        confirm.informativeText = String(localized: "\(settings.count) settings are replaced: menu bar, panel, alert rules, automations and performance switches. Your history stays. Activity+ restarts to apply them.")
         confirm.addButton(withTitle: String(localized: "Replace and Restart"))
-        confirm.addButton(withTitle: "Cancel")
+        confirm.addButton(withTitle: String(localized: "Cancel"))
         guard confirm.runModal() == .alertFirstButtonReturn else { return }
         let defaults = UserDefaults.standard
         if let domain = defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") {
@@ -175,7 +175,7 @@ private struct MenuBarSettings: View {
 
     private var layoutNote: String? {
         if let showing = status.combinedShowing {
-            return "Even as one item they don't fit next to the notch, so the menu bar shows the first \(showing). The panel has them all."
+            return String(localized: "Even as one item they don't fit next to the notch, so the menu bar shows the first \(showing). The panel has them all.")
         }
         if status.autoCombined { return String(localized: "Not every item fit next to the notch, so they are shown as one. Click a value to open its tab.") }
         if status.hidden > 0 {

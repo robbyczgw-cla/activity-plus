@@ -356,7 +356,8 @@ public enum NetworkUsageAttribution {
         }
         if interfaceID == wifiInterfaceID
             || scType == (kSCNetworkInterfaceTypeIEEE80211 as String)
-            || lower == "wi-fi" || lower == "wifi" || lower.contains("wi-fi") || lower.contains("airport") {
+            || lower == "wi-fi" || lower == "wifi" || lower.contains("wi-fi") || lower.contains("airport")
+            || lower.contains("wlan") {     // German macOS; must win over the "lan" test below
             return .wifi
         }
         if scType == (kSCNetworkInterfaceTypeEthernet as String)
@@ -734,7 +735,9 @@ extension HistoryStore {
                     let dayKey = Self.text(statement, 0)
                     let interfaceID = Self.text(statement, 1)
                     let interfaceName = Self.text(statement, 2)
-                    let kind = NetworkUsageKind(rawValue: Self.text(statement, 3)) ?? .other
+                    var kind = NetworkUsageKind(rawValue: Self.text(statement, 3)) ?? .other
+                    // Up to 0.6 the German "WLAN" was stored as Ethernet.
+                    if kind == .ethernet, interfaceName.lowercased().contains("wlan") { kind = .wifi }
                     let ssid = NetworkUsageAttribution.sanitizedSSID(Self.text(statement, 4)) ?? ""
                     let bytesIn = UInt64(max(0, sqlite3_column_int64(statement, 5)))
                     let bytesOut = UInt64(max(0, sqlite3_column_int64(statement, 6)))

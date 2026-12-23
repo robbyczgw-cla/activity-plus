@@ -38,7 +38,7 @@ public struct AutomationRule: Codable, Sendable, Identifiable, Hashable {
         let when: String = switch trigger {
         case .devServerIdle(let hours): String(localized: "a dev server has been idle for \(Self.hours(hours))")
         case .batteryBelow(let percent): String(localized: "the battery drops below \(Int(percent)) %")
-        case .appMemoryAbove(_, let name, let gb): { let amount = String(format: "%g", gb); return String(localized: "\(name) uses more than \(amount) GB of memory") }()
+        case .appMemoryAbove(_, let name, let gb): { let amount = String(format: "%g", locale: Format.locale, gb); return String(localized: "\(name) uses more than \(amount) GB of memory") }()
         case .appCPUAbove(_, let name, let percent, let minutes): String(localized: "\(name) stays above \(Int(percent)) % CPU for \(minutes) min")
         case .memoryPressureCritical(let minutes): String(localized: "memory pressure is critical for \(minutes) min")
         }
@@ -63,7 +63,7 @@ public struct AutomationRule: Codable, Sendable, Identifiable, Hashable {
     static func hours(_ hours: Double) -> String {
         hours >= 24 && hours.truncatingRemainder(dividingBy: 24) == 0
             ? (hours == 24 ? String(localized: "1 day") : String(localized: "\(Int(hours / 24)) days"))
-            : String(localized: "\(String(format: "%g", hours)) h")
+            : String(localized: "\(String(format: "%g", locale: Format.locale, hours)) h")
     }
 }
 

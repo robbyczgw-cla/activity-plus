@@ -78,11 +78,21 @@ struct CrashReportTests {
         #expect(CrashReportParser.plainReason(exceptionType: "EXC_SOMETHING_NEW", signal: nil, namespace: nil, indicator: nil) == "EXC_SOMETHING_NEW")
     }
 
-    @Test func jetsamEventNamesTheLargestProcess() throws {
-        let text = "{\"bug_type\":\"298\",\"timestamp\":\"2026-10-05 08:00:00.00 +0200\"}\n{\"largestProcess\":\"Final Cut Pro\"}"
-        let report = try #require(CrashReportParser.parse(path: "/x/JetsamEvent-2026-10-05-080000.ips", text: text, modified: Date()))
-        #expect(report.appName == "Final Cut Pro")
-        #expect(report.reason.contains("jetsam"))
+    private func jetsam(_ processes: String) -> CrashReport? {
+        let text = "{\"bug_type\":\"298\",\"timestamp\":\"2026-10-05 08:00:00.00 +0200\"}\n{\"largestProcess\":\"Final Cut Pro\",\"processes\":[\(processes)]}"
+        return CrashReportParser.parse(path: "/x/JetsamEvent-2026-10-05-080000.ips", text: text, modified: Date())
+    }
+
+    @Test func jetsamEventNamesTheEndedProcessNotTheLargest() throws {
+        let running = #"{"name":"Final Cut Pro","rpages":900000}"#
+        let limit = try #require(jetsam(running + #",{"name":"indexerd","rpages":1093,"reason":"per-process-limit"}"#))
+        #expect(limit.appName == "indexerd")
+        #expect(limit.reason.contains("too much memory"))
+        let pressure = try #require(jetsam(running + #",{"name":"Editor","rpages":5000,"reason":"vm-pageshortage"}"#))
+        #expect(pressure.appName == "Editor")
+        #expect(pressure.reason.contains("ran short of memory"))
+        #expect(jetsam(running) == nil)
+        #expect(jetsam(running + #",{"name":"helperd","rpages":10,"reason":"idle-exit"}"#) == nil)
     }
 
     // MARK: Counting

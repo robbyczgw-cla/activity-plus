@@ -24,20 +24,20 @@ struct AppListView: View {
             }
         }
         var title: String {
-            let verb = force ? String(localized: "Force quit") : "Quit"
-            switch target {
-            case .app(let app): return "\(verb) \(app.name)?"
-            case .process(let process): return "\(verb) \(process.name)?"
+            let name = switch target {
+            case .app(let app): app.name
+            case .process(let process): process.name
             }
+            return force ? String(localized: "Force quit \(name)?") : String(localized: "Quit \(name)?")
         }
         var message: String {
             switch target {
             case .app(let app):
                 let count = app.processes.count
-                let base = count == 1 ? String(localized: "1 process will close.") : "\(count) processes will close."
+                let base = String(localized: "\(count) processes will close.")
                 return force ? base + String(localized: " Unsaved changes will be lost.") : base
             case .process(let process):
-                return "Process \(process.pid) will close." + (force ? String(localized: " Unsaved changes will be lost.") : "")
+                return String(localized: "Process \(String(process.pid)) will close.") + (force ? String(localized: " Unsaved changes will be lost.") : "")
             }
         }
     }
@@ -224,7 +224,7 @@ private struct ProcessRow: View {
 
     private func pause() {
         guard !ProcessPause.pause(process) else { return }
-        _ = Confirm.ask("Could not pause \(process.name)", "macOS did not allow Activity+ to pause it (pid \(process.pid)).",
+        _ = Confirm.ask(String(localized: "Could not pause \(process.name)"), String(localized: "macOS did not allow Activity+ to pause it (pid \(String(process.pid)))."),
                         button: "OK", cancel: false)
     }
 }

@@ -41,7 +41,7 @@ struct MetricDetailView: View {
                     StatLine(label: "User", value: Format.percent(s.cpu.user), tint: .blue)
                     StatLine(label: "System", value: Format.percent(s.cpu.system), tint: .red)
                     StatLine(label: "Idle", value: Format.percent(s.cpu.idle))
-                    StatLine(label: "Load average", value: String(format: "%.2f  %.2f  %.2f", s.cpu.loadAverage.0, s.cpu.loadAverage.1, s.cpu.loadAverage.2))
+                    StatLine(label: "Load average", value: String(format: "%.2f  %.2f  %.2f", locale: Format.locale, s.cpu.loadAverage.0, s.cpu.loadAverage.1, s.cpu.loadAverage.2))
                     StatLine(label: "Thermal state", value: s.thermal.rawValue)
                     if let e = s.chip.efficiencyMHz { StatLine(label: "E-cores clock", value: Self.clock(e)) }
                     if let p = s.chip.performanceMHz { StatLine(label: "P-cores clock", value: Self.clock(p)) }
@@ -50,8 +50,8 @@ struct MetricDetailView: View {
                 .frame(width: 280 * uiScale)
                 Card {
                     LiveChart(lines: [
-                        .init(name: "User", values: h.cpuUser.history, color: .blue),
-                        .init(name: "System", values: h.cpuSystem.history, color: .red),
+                        .init(name: String(localized: "User"), values: h.cpuUser.history, color: .blue),
+                        .init(name: String(localized: "System"), values: h.cpuSystem.history, color: .red),
                     ], format: { Format.percent($0) }, maxValue: 100, interval: interval)
                     .frame(height: 150)
                     CoreGrid(cores: s.cpu.perCore, clusters: s.cpu.clusters)
@@ -75,7 +75,7 @@ struct MetricDetailView: View {
                 .frame(width: 280 * uiScale)
                 Card {
                     LiveChart(lines: [.init(name: String(localized: "Used"), values: h.memory.history, color: metric.tint)],
-                              format: { Format.memory(UInt64($0)) }, maxValue: Double(s.memory.total), interval: interval)
+                              format: { Format.memory(UInt64($0)) }, maxValue: Double(s.memory.total), interval: interval, quarters: true)
                     .frame(height: 220)
                 }
             }
@@ -141,7 +141,6 @@ struct MetricDetailView: View {
                     StatLine(label: "Sent since launch", value: Format.storage(s.network.sentSinceLaunch))
                 }
                 .frame(width: 280 * uiScale)
-                NetworkDetailsCard()
                 Card {
                     LiveChart(lines: [
                         .init(name: String(localized: "Down"), values: h.netIn.history, color: .teal),
@@ -150,6 +149,7 @@ struct MetricDetailView: View {
                     .frame(height: 150)
                 }
             }
+            NetworkDetailsCard()
             NetworkUsageCard()
             WiFiScanCard()
             ConnectionQualityCard()
@@ -178,7 +178,7 @@ struct MetricDetailView: View {
 
 extension MetricDetailView {
     static func clock(_ mhz: Double) -> String {
-        mhz >= 1000 ? String(format: String(localized: "%.2f GHz"), mhz / 1000) : String(format: String(localized: "%.0f MHz"), mhz)
+        mhz >= 1000 ? String(format: String(localized: "%.2f GHz"), locale: Format.locale, mhz / 1000) : String(format: String(localized: "%.0f MHz"), locale: Format.locale, mhz)
     }
 }
 
@@ -211,7 +211,7 @@ struct DrivesCard: View {
                                 if let used = health.percentageUsed { Text("Wear \(used) %") }
                                 if let t = health.temperatureC { Text(Format.temperature(t)) }
                                 if let hours = health.powerOnHours { Text("\(hours) h powered on") }
-                                if let tb = health.dataWrittenTB { Text(String(format: String(localized: "%.1f TB written"), tb)) }
+                                if let tb = health.dataWrittenTB { Text(String(format: String(localized: "%.1f TB written"), locale: Format.locale, tb)) }
                             }
                         }
                         .appFont(.caption).foregroundStyle(.secondary)
@@ -225,15 +225,22 @@ struct DrivesCard: View {
 
 struct NetworkDetailsCard: View {
     @Environment(Monitor.self) private var monitor
-    @Environment(\.uiScale) private var uiScale
     @State private var publicIP: String?
     @State private var fetching = false
+    @State private var showAll = false
+
+    /// macOS keeps several tunnels and helper interfaces (awdl0, llw0, utun…) that only have a link-local
+    /// address. They carry none of your traffic, so they stay folded away.
+    private static func isUseful(_ i: NetworkInterfaceInfo) -> Bool {
+        i.isPrimary || !i.ipv4.isEmpty || i.ipv6.contains { !$0.lowercased().hasPrefix("fe80:") }
+    }
 
     var body: some View {
         let s = monitor.snapshot
         Card {
             CardHeader(title: "Connection", systemImage: "wifi", tint: .teal)
-            ForEach(s.interfaces) { interface in
+            let useful = s.interfaces.filter(Self.isUseful)
+            ForEach(showAll ? s.interfaces : useful) { interface in
                 HStack {
                     Image(systemName: symbol(interface.kind)).frame(width: 18).foregroundStyle(.teal)
                     Text(interface.displayName + (interface.isPrimary ? String(localized: " (primary)") : ""))
@@ -241,6 +248,10 @@ struct NetworkDetailsCard: View {
                     Text(interface.ipv4.first ?? interface.ipv6.first ?? "–").monospacedDigit().textSelection(.enabled)
                 }
                 .appFont(.callout)
+            }
+            if useful.count < s.interfaces.count {
+                Button(showAll ? String(localized: "Show fewer") : String(localized: "Show all \(s.interfaces.count)")) { showAll.toggle() }
+                    .buttonStyle(.link).appFont(.caption)
             }
             if let wifi = s.wifi {
                 Divider()
@@ -253,7 +264,7 @@ struct NetworkDetailsCard: View {
                     StatLine(label: "Noise", value: String(localized: "\(noise) dBm · \(snr) dB above it, \(rating)"))
                 }
                 if let channel = wifi.channel { StatLine(label: "Channel", value: "\(channel)" + (wifi.band.map { " · " + $0 } ?? "")) }
-                if let rate = wifi.transmitRateMbps { StatLine(label: "Link speed", value: String(format: String(localized: "%.0f Mbit/s"), rate)) }
+                if let rate = wifi.transmitRateMbps { StatLine(label: "Link speed", value: String(format: String(localized: "%.0f Mbit/s"), locale: Format.locale, rate)) }
             }
             if let gateway = s.gateway { StatLine(label: "Router", value: gateway) }
             HStack {
@@ -276,7 +287,6 @@ struct NetworkDetailsCard: View {
             }
             .appFont(.callout)
         }
-        .frame(width: 280 * uiScale)
     }
 
     private func symbol(_ kind: NetworkInterfaceInfo.Kind) -> String {
@@ -342,7 +352,6 @@ struct CoreGrid: View {
                     .help(String(localized: "Core \(index + 1): \(Format.percent(value))"))
                 }
             }
-            .animation(.smooth, value: cores)
             if showsLegend {
                 HStack(spacing: 12) {
                     ForEach(Array(clusters.reversed().enumerated()), id: \.offset) { _, c in

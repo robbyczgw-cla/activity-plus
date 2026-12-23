@@ -67,8 +67,8 @@ struct SSDWearCard: View {
 
     private func years(_ value: Double) -> String {
         if value > 50 { return String(localized: "more than 50 years") }
-        if value >= 2 { return String(format: String(localized: "about %.0f years"), value) }
-        if value >= 1 { return String(format: String(localized: "about %.1f years"), value) }
+        if value >= 2 { return String(format: String(localized: "about %.0f years"), locale: Format.locale, value) }
+        if value >= 1 { return String(format: String(localized: "about %.1f years"), locale: Format.locale, value) }
         return String(localized: "under a year, check the apps below")
     }
 }

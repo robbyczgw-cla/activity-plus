@@ -38,7 +38,7 @@ struct SleepView: View {
                             figure(String(localized: "On battery"), Format.duration(drain.hoursOnBattery * 3600))
                             figure(String(localized: "Battery used"), Format.percent(drain.percentUsed))
                             figure(String(localized: "Per hour"), Format.percent(drain.percentUsed / max(drain.hoursOnBattery, 0.1), decimals: 1))
-                            if drain.energyWh > 0 { figure("Energy", String(format: String(localized: "%.0f Wh"), drain.energyWh)) }
+                            if drain.energyWh > 0 { figure("Energy", String(format: String(localized: "%.0f Wh"), locale: Format.locale, drain.energyWh)) }
                         }
                         Text("Apps that used the most energy on battery").appFont(.caption, weight: .semibold).foregroundStyle(.secondary).padding(.top, 6)
                         let total = max(drainApps.reduce(0) { $0 + $1.energyWh }, 0.001)
@@ -47,7 +47,7 @@ struct SleepView: View {
                                 Text(app.name).lineLimit(1)
                                 Spacer()
                                 UsageBar(fraction: app.energyWh / total, tint: .green).frame(width: 120)
-                                Text(String(format: String(localized: "%.1f Wh"), app.energyWh)).monospacedDigit().textColumn(width: 70, alignment: .trailing)
+                                Text(String(format: String(localized: "%.1f Wh"), locale: Format.locale, app.energyWh)).monospacedDigit().textColumn(width: 70, alignment: .trailing)
                             }
                             .appFont(.callout)
                         }

@@ -163,7 +163,7 @@ struct MenuBarPanel: View {
                 UsageBar(fraction: b.percent / 100, tint: b.percent < 20 ? .red : .green)
                 if b.isCharging {
                     StatLine(label: "Charging at", value: Format.watts(abs(b.batteryPower))
-                             + (b.chargeRate.map { String(format: " · %+.0f %%/h", $0) } ?? ""))
+                             + (b.chargeRate.map { String(format: " · %+.0f %%/h", locale: Format.locale, $0) } ?? ""))
                     if let t = b.timeToFull, t > 0 { StatLine(label: "Full in", value: Format.duration(t)) }
                 } else if b.isPluggedIn {
                     StatLine(label: "Battery", value: b.hold?.summary ?? String(localized: "Resting, the adapter powers the Mac"))
@@ -214,9 +214,9 @@ struct MenuBarPanel: View {
 
     private func stop(_ server: DevServer, project: String) {
         let ports = server.ports.map(String.init).joined(separator: ", ")
-        guard Confirm.ask("Stop \(project) on port \(ports)?",
-                          "\(server.command) will be asked to stop. \(Format.memory(server.memory)) and the port will be freed.",
-                          button: "Stop") else { return }
+        guard Confirm.ask(String(localized: "Stop \(project) on port \(ports)?"),
+                          String(localized: "\(server.command) will be asked to stop. \(Format.memory(server.memory)) and the port will be freed."),
+                          button: String(localized: "Stop")) else { return }
         ProjectScanner.stop(server)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { services.scanProjects() }
     }
@@ -288,12 +288,12 @@ private struct BusyRow: View {
 
     private func quit(force: Bool = false) {
         let count = app.processes.count
-        guard Confirm.ask("\(force ? "Force quit" : "Quit") \(app.name)?",
-                          (count == 1 ? String(localized: "1 process will close.") : "\(count) processes will close.")
+        guard Confirm.ask(force ? String(localized: "Force quit \(app.name)?") : String(localized: "Quit \(app.name)?"),
+                          String(localized: "\(count) processes will close.")
                             + (force ? String(localized: " Unsaved changes will be lost.") : ""),
-                          button: force ? "Force Quit" : "Quit") else { return }
+                          button: force ? String(localized: "Force Quit") : String(localized: "Quit")) else { return }
         if case .denied(let message) = ProcessActions.quit(app, force: force) {
-            _ = Confirm.ask("Could not quit", message, button: "OK", cancel: false)
+            _ = Confirm.ask(String(localized: "Could not quit"), message, button: "OK", cancel: false)
         }
     }
 }
@@ -307,7 +307,7 @@ enum Confirm {
         alert.informativeText = message
         alert.alertStyle = cancel ? .warning : .informational
         alert.addButton(withTitle: button)
-        if cancel { alert.addButton(withTitle: "Cancel") }
+        if cancel { alert.addButton(withTitle: String(localized: "Cancel")) }
         NSApp.activate()
         return alert.runModal() == .alertFirstButtonReturn
     }

@@ -57,12 +57,12 @@ final class AppServices {
     var volumeController: AppVolumeController { volume }
 
     private func recordFreeze(_ hang: HangDetector.Hang, report: FreezeSample.Report?) {
-        var detail = "It froze for \(Int(hang.duration)) seconds at \(hang.started.formatted(date: .omitted, time: .shortened))."
+        var detail = String(localized: "It froze for \(Format.elapsed(hang.duration)) at \(hang.started.formatted(date: .omitted, time: .shortened)).")
         if let report, let stuck = report.mainThreadPath.last {
             if let own = report.ownFrame, own != stuck {
-                detail += " It was stuck in \(own), waiting in \(stuck)."
+                detail += " " + String(localized: "It was stuck in \(own), waiting in \(stuck).")
             } else {
-                detail += " It was waiting in \(stuck)."
+                detail += " " + String(localized: "It was waiting in \(stuck).")
             }
         }
         var alert = AppAlert(date: Date(), kind: .hang, appID: nil, appName: hang.name,
@@ -132,8 +132,8 @@ final class AppServices {
             await MainActor.run {
                 for vpn in self.vpnWatch.update(services) {
                     self.record(AppAlert(date: Date(), kind: .vpn, appID: nil, appName: vpn.name,
-                                         title: "VPN \"\(vpn.name)\" disconnected",
-                                         detail: "It has been off for over a minute. Traffic now goes out without the VPN."))
+                                         title: String(localized: "VPN \"\(vpn.name)\" disconnected"),
+                                         detail: String(localized: "It has been off for over a minute. Traffic now goes out without the VPN.")))
                 }
             }
         }
@@ -314,7 +314,9 @@ final class AppServices {
 
         guard alertSettings.enabled else { return }
         for anomaly in found where !alertSettings.ignoredApps.contains(anomaly.appID) {
-            if let last = insightNotified[anomaly.id], Date().timeIntervalSince(last) < 3 * 3600 { continue }
+            // A leak gets worse and is worth repeating; "busier than usual" is news once a day.
+            let pause: TimeInterval = anomaly.kind == .leak ? 3 * 3600 : 24 * 3600
+            if let last = insightNotified[anomaly.id], Date().timeIntervalSince(last) < pause { continue }
             insightNotified[anomaly.id] = Date()
             record(AppAlert(date: Date(), kind: anomaly.kind == .leak ? .leak : .unusual, appID: anomaly.appID,
                             appName: anomaly.appName, title: anomaly.title, detail: anomaly.detail))
@@ -342,8 +344,8 @@ final class AppServices {
         Task {
             let report = await weeklyReport()
             guard !report.topEnergy.isEmpty else { return }
-            record(AppAlert(date: Date(), kind: .weekly, appID: nil, appName: "Weekly report",
-                            title: "Your Mac last week", detail: report.headline))
+            record(AppAlert(date: Date(), kind: .weekly, appID: nil, appName: String(localized: "Weekly Report"),
+                            title: String(localized: "Your Mac last week"), detail: report.headline))
         }
     }
 

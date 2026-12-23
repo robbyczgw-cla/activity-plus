@@ -44,7 +44,7 @@ struct CoreTypeCard: View {
                     } else {
                         Spacer()
                     }
-                    Text(app.ipc.map { String(format: String(localized: "IPC %.2f"), $0) } ?? "–").monospacedDigit().foregroundStyle(.secondary)
+                    Text(app.ipc.map { String(format: String(localized: "IPC %.2f"), locale: Format.locale, $0) } ?? "–").monospacedDigit().foregroundStyle(.secondary)
                         .textColumn(width: 70, alignment: .trailing)
                 }
                 .appFont(.callout)

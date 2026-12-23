@@ -162,7 +162,7 @@ public enum NetworkInfo {
         let lower = displayName.lowercased()
         if name.hasPrefix("utun") || name.hasPrefix("ipsec") || name.hasPrefix("ppp") || lower.contains("vpn") { return .vpn }
         if lower.contains("iphone") || lower.contains("cellular") || lower.contains("mobile") { return .cellular }
-        if type == (kSCNetworkInterfaceTypeIEEE80211 as String) || lower == "wi-fi" || lower == "wifi" { return .wifi }
+        if type == (kSCNetworkInterfaceTypeIEEE80211 as String) || lower == "wi-fi" || lower == "wifi" || lower == "wlan" { return .wifi }
         if type == (kSCNetworkInterfaceTypeEthernet as String) || lower.contains("ethernet") || lower.contains("thunderbolt") { return .ethernet }
         return .other
     }

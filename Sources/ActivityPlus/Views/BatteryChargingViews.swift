@@ -14,8 +14,9 @@ struct BatteryHeroCard: View {
             CardHeader(title: "Battery", systemImage: BatteryView.symbol(for: battery), tint: tint, trailing: BatteryView.stateText(battery))
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 BigNumber(text: Format.percent(battery.percent), size: 40)
-                if let rate = battery.chargeRate, abs(rate) >= 0.5 {
-                    Text(String(format: "%+.0f %%/h", rate))
+                // "100% +12 %/h" while the last bit trickles in only confuses.
+                if let rate = battery.chargeRate, abs(rate) >= 0.5, !(rate > 0 && battery.percent >= 99.5) {
+                    Text(String(format: "%+.0f %%/h", locale: Format.locale, rate))
                         .appFont(.title3, weight: .semibold).monospacedDigit()
                         .foregroundStyle(rate > 0 ? .green : .secondary)
                 }
@@ -40,10 +41,10 @@ struct BatteryHeroCard: View {
 
     private var headline: String {
         let b = battery
-        if b.drainsWhilePluggedIn { return "Losing \(Format.watts(abs(b.batteryPower))) although plugged in" }
+        if b.drainsWhilePluggedIn { return String(localized: "Losing \(Format.watts(abs(b.batteryPower))) although plugged in") }
         if b.isCharging {
-            var parts = ["Charging at \(Format.watts(abs(b.batteryPower)))"]
-            if let t = b.timeToFull, t > 0 { parts.append("full in \(Format.duration(t))") }
+            var parts = [String(localized: "Charging at \(Format.watts(abs(b.batteryPower)))")]
+            if let t = b.timeToFull, t > 0 { parts.append(String(localized: "full in \(Format.duration(t))")) }
             return parts.joined(separator: " · ")
         }
         if b.isPluggedIn, let hold = b.hold { return BatteryText.title(hold) }
@@ -64,7 +65,7 @@ struct PowerFlowCard: View {
             HStack(spacing: 0) {
                 if battery.isPluggedIn {
                     node("Adapter", watts: battery.adapterInputPower, symbol: "powerplug.fill", tint: .yellow,
-                         note: battery.adapterWatts.map { "\($0) W rated" })
+                         note: battery.adapterWatts.map { String(localized: "\($0) W rated") })
                     arrow
                     VStack(spacing: 10) {
                         node("Mac", watts: battery.systemPower, symbol: "laptopcomputer", tint: .blue, note: String(localized: "system load"))
@@ -86,9 +87,9 @@ struct PowerFlowCard: View {
 
     private var batteryLabel: String { battery.batteryPower >= 0 ? "Battery" : String(localized: "Battery (helping)") }
     private var batteryNote: String {
-        if battery.batteryPower > 0.5 { return "charging" }
+        if battery.batteryPower > 0.5 { return String(localized: "charging") }
         if battery.batteryPower < -0.5 { return String(localized: "adapter too weak") }
-        return "resting"
+        return String(localized: "resting")
     }
 
     private var arrow: some View {
@@ -122,7 +123,7 @@ struct ChargerCard: View {
                 StatLine(label: "Type", value: BatteryText.adapterName(name))
             }
             if let v = battery.adapterVoltage, let a = battery.adapterCurrent {
-                StatLine(label: "Negotiated", value: String(format: "%.0f V × %.2f A = %.0f W", v, a, v * a))
+                StatLine(label: "Negotiated", value: String(format: "%.0f V × %.2f A = %.0f W", locale: Format.locale, v, a, v * a))
             }
             if let input = battery.adapterInputPower {
                 StatLine(label: "Drawing now", value: Format.watts(input))
@@ -146,7 +147,7 @@ private struct FlowChips: View {
         HStack(spacing: 6) {
             ForEach(profiles, id: \.self) { p in
                 let on = active.map { abs($0 - p.volts) < 0.5 } ?? false
-                Text(String(format: "%.0f V · %.0f W", p.volts, p.watts))
+                Text(String(format: "%.0f V · %.0f W", locale: Format.locale, p.volts, p.watts))
                     .appFont(.caption, monospacedDigit: true)
                     .padding(.horizontal, 7).padding(.vertical, 3)
                     .background(on ? Color.yellow.opacity(0.25) : Color.secondary.opacity(0.12), in: Capsule())
@@ -181,7 +182,7 @@ struct BatteryHealthCard: View {
             }
             if let t = battery.temperature { StatLine(label: "Temperature", value: Format.temperature(t, decimals: 1)) }
             if battery.voltage > 0 {
-                StatLine(label: "Voltage · current", value: String(format: String(localized: "%.2f V · %+.0f mA"), battery.voltage, battery.amperage))
+                StatLine(label: "Voltage · current", value: String(format: String(localized: "%.2f V · %+.0f mA"), locale: Format.locale, battery.voltage, battery.amperage))
             }
             Text("Health is what a full charge holds today compared with the battery when new.")
                 .appFont(.caption).foregroundStyle(.secondary)
@@ -229,11 +230,12 @@ struct ChargeSessionCard: View {
     var body: some View {
         Card {
             CardHeader(title: live ? "This charge" : "Last charge", systemImage: "bolt.fill", tint: .green,
-                       trailing: (sinceLaunch ? "measured since Activity+ started, " : "since ")
-                        + session.start.formatted(date: .omitted, time: .shortened))
+                       trailing: sinceLaunch
+                        ? String(localized: "measured since Activity+ started, \(session.start.formatted(date: .omitted, time: .shortened))")
+                        : String(localized: "since \(session.start.formatted(date: .omitted, time: .shortened))"))
             HStack(spacing: 18) {
-                figure(String(localized: "Gained"), String(format: "%+.0f %%", session.gainedPercent))
-                figure("Energy", String(format: String(localized: "%.1f Wh"), session.energyWh))
+                figure(String(localized: "Gained"), String(format: "%+.0f %%", locale: Format.locale, session.gainedPercent))
+                figure("Energy", String(format: String(localized: "%.1f Wh"), locale: Format.locale, session.energyWh))
                 figure("Average", Format.watts(session.averageWatts))
                 figure("Peak", Format.watts(session.peakWatts))
             }
@@ -321,7 +323,7 @@ enum BatteryText {
     static func loadNote(_ b: BatteryStats) -> String? {
         guard b.isCharging, let input = b.adapterInputPower, let load = b.systemPower, input > 5,
               load / input > 0.6 else { return nil }
-        return "Charging slowly: the Mac itself uses \(Format.watts(load)) of the \(Format.watts(input)) the adapter delivers."
+        return String(localized: "Charging slowly: the Mac itself uses \(Format.watts(load)) of the \(Format.watts(input)) the adapter delivers.")
     }
 
     /// IOKit names USB-C adapters "pd charger"; say what that means.

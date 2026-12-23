@@ -129,9 +129,9 @@ struct SensorListCard: View {
     private func format(_ reading: SensorReading) -> String {
         switch reading.kind {
         case .temperature: Format.temperature(reading.value, decimals: 1)
-        case .voltage: String(format: "%.3f V", reading.value)
-        case .current: String(format: "%.3f A", reading.value)
-        case .power: String(format: "%.2f W", reading.value)
+        case .voltage: String(format: "%.3f V", locale: Format.locale, reading.value)
+        case .current: String(format: "%.3f A", locale: Format.locale, reading.value)
+        case .power: String(format: "%.2f W", locale: Format.locale, reading.value)
         case .fan: String(localized: "\(Int(reading.value)) rpm")
         }
     }

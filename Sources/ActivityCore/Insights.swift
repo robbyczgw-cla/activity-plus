@@ -20,6 +20,11 @@ public struct Anomaly: Sendable, Identifiable, Hashable {
 }
 
 public enum AnomalyDetector {
+    /// Below this an unusual value has no effect anyone would notice, however far from normal it is.
+    static let minimumMemory = 1_000_000_000.0
+    /// Percent of one core.
+    static let minimumCPU = 80.0
+
     /// Compares each running app with its baseline (typically the last 7 days, excluding today).
     /// `recentCPU` is the app's CPU over the last minutes, so short spikes do not count.
     public static func detect(apps: [AppGroup], baselines: [String: HistoryStore.Baseline],
@@ -32,10 +37,10 @@ public enum AnomalyDetector {
             let memory = Double(app.memory)
             let usualMemory = max(base.averageMemory, 1)
             let memoryFactor = memory / usualMemory
-            if memory > 500_000_000, memoryFactor >= 2.5, memory > base.typicalPeakMemory * 1.5 {
+            if memory > minimumMemory, memoryFactor >= 2.5, memory > base.typicalPeakMemory * 1.5 {
                 result.append(Anomaly(
                     appID: app.id, appName: app.name, kind: .memory,
-                    title: { let factor = String(format: "%.1f", memoryFactor); return String(localized: "\(app.name) uses \(factor)× its usual memory") }(),
+                    title: { let factor = String(format: "%.1f", locale: Format.locale, memoryFactor); return String(localized: "\(app.name) uses \(factor)× its usual memory") }(),
                     detail: String(localized: "\(Format.memory(app.memory)) now; normally about \(Format.memory(UInt64(usualMemory)))."),
                     factor: memoryFactor))
             }
@@ -45,7 +50,7 @@ public enum AnomalyDetector {
                 let average = window.reduce(0, +) / Double(window.count)
                 let usualCPU = max(base.averageCPU, 1)
                 let cpuFactor = average / usualCPU
-                if average > 30, cpuFactor >= 3 {
+                if average > minimumCPU, cpuFactor >= 3 {
                     result.append(Anomaly(
                         appID: app.id, appName: app.name, kind: .cpu,
                         title: String(localized: "\(app.name) is much busier than usual"),
@@ -169,11 +174,11 @@ public struct WeeklyReport: Sendable {
         guard let top = topEnergy.first else { return String(localized: "Not enough history for a weekly report yet.") }
         var text = String(localized: "\(top.name) used the most energy last week")
         if totals.energyWh > 0 {
-            let part = String(format: "%.0f", top.energyWh), whole = String(format: "%.0f", totals.energyWh)
+            let part = String(format: "%.0f", locale: Format.locale, top.energyWh), whole = String(format: "%.0f", locale: Format.locale, totals.energyWh)
             text += String(localized: " (\(part) of \(whole) Wh)")
         }
         if let increase = biggestIncreases.first {
-            let factor = String(format: "%.1f", increase.factor)
+            let factor = String(format: "%.1f", locale: Format.locale, increase.factor)
             text += String(localized: ". \(increase.name) needed \(factor)× more than the week before")
         }
         return text + "."

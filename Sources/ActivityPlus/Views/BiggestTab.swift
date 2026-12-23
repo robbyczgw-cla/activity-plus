@@ -184,7 +184,7 @@ struct BiggestTab: View {
 
     private var summary: String {
         let ms = matchSeconds * 1000
-        let time = ms < 1 ? String(localized: "<1 ms") : String(format: "%.0f ms", ms)
+        let time = ms < 1 ? String(localized: "<1 ms") : String(format: "%.0f ms", locale: Format.locale, ms)
         return String(localized: "\(rows.count) files") + " · " + time
     }
 

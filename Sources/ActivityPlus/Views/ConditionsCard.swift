@@ -136,6 +136,6 @@ struct ConditionsCard: View {
         let values = wifi.compactMap(\.wifiRSSI)
         guard let worst = values.min() else { return "" }
         let average = values.reduce(0, +) / Double(values.count)
-        return String(format: String(localized: "average %.0f dBm, weakest %.0f dBm"), average, worst)
+        return String(format: String(localized: "average %.0f dBm, weakest %.0f dBm"), locale: Format.locale, average, worst)
     }
 }

@@ -126,7 +126,7 @@ public enum Diagnostician {
                 id: "runaway-\(app.id)",
                 severity: average >= cores * 50 ? .critical : .warning,
                 title: String(localized: "\(app.name) is running flat out"),
-                detail: { let coresUsed = String(format: "%.1f", average / 100); return String(localized: "It has used about \(coresUsed) cores without a break. If you are not waiting for it to finish something, it may be stuck.") }(),
+                detail: { let coresUsed = String(format: "%.1f", locale: Format.locale, average / 100); return String(localized: "It has used about \(coresUsed) cores without a break. If you are not waiting for it to finish something, it may be stuck.") }(),
                 evidence: [String(localized: "\(Format.percent(average)) average"), String(localized: "\(app.processes.count) processes")],
                 action: .quitApp(id: app.id, name: app.name)
             ))
@@ -138,12 +138,12 @@ public enum Diagnostician {
             findings.append(.init(
                 id: "thermal", severity: .critical, title: String(localized: "Your Mac is too hot and slows itself down"),
                 detail: String(localized: "macOS lowers the processor speed to cool down. Give the vents room, remove it from soft surfaces, and quit heavy apps."),
-                evidence: [s.sensors.cpuTemperature.map { String(format: "CPU %.0f °C", $0) }, String(localized: "Thermal state: \(s.thermal.rawValue)")].compactMap { $0 },
+                evidence: [s.sensors.cpuTemperature.map { String(format: "CPU %.0f °C", locale: Format.locale, $0) }, String(localized: "Thermal state: \(s.thermal.rawValue)")].compactMap { $0 },
                 action: nil))
         case .fair:
             findings.append(.init(id: "thermal", severity: .info, title: String(localized: "Your Mac is warm"),
                                   detail: String(localized: "Not slowing down yet, but it is close."),
-                                  evidence: [s.sensors.cpuTemperature.map { String(format: "CPU %.0f °C", $0) }].compactMap { $0 }, action: nil))
+                                  evidence: [s.sensors.cpuTemperature.map { String(format: "CPU %.0f °C", locale: Format.locale, $0) }].compactMap { $0 }, action: nil))
         case .nominal:
             break
         }

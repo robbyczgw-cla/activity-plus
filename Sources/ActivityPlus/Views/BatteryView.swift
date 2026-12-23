@@ -23,7 +23,7 @@ struct BatteryView: View {
                     BatteryHealthCard(battery: b)
                     BatteryLedgerCard(battery: b)
                     Card {
-                        LiveChart(lines: [.init(name: "Power", values: monitor.history.power.history, color: .green)],
+                        LiveChart(lines: [.init(name: String(localized: "Power"), values: monitor.history.power.history, color: .green)],
                                   format: Format.watts, interval: monitor.interval)
                             .frame(height: 160)
                     }
@@ -86,7 +86,7 @@ struct BatteryView: View {
 
     static func stateText(_ b: BatteryStats) -> String {
         if b.isCharging { return String(localized: "Charging") }
-        if b.isPluggedIn { return b.isFullyCharged ? "Charged" : String(localized: "Plugged in") }
+        if b.isPluggedIn { return b.isFullyCharged ? String(localized: "Charged") : String(localized: "Plugged in") }
         return String(localized: "On battery")
     }
 }
