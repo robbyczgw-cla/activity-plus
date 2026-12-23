@@ -110,7 +110,10 @@ struct ContentView: View {
     }
 
     @ViewBuilder private func row(_ page: SidebarItem.Page) -> some View {
-        Label(LocalizedStringKey(page.title), systemImage: page.icon)
+        Label { Text(LocalizedStringKey(page.title)) } icon: {
+            // The sidebar's vibrant icons come out nearly black in snapshots of the dark window.
+            if SnapshotRunner.isActive { Image(systemName: page.icon).foregroundStyle(Color(nsColor: .secondaryLabelColor)) } else { Image(systemName: page.icon) }
+        }
             .scaledBaseFont()
             .badge(badge(for: page.item))
             .tag(page.item)

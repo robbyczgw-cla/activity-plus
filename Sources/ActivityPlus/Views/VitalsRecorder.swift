@@ -25,8 +25,9 @@ struct VitalsRecorder: View {
     let times: [Double]
     let open: (SidebarItem) -> Void
 
-    /// 0 = oldest … 1 = now. ACTIVITYPLUS_POINTER=0.4 shows the crosshair in snapshot runs.
-    @State private var pointer = SnapshotRunner.isActive ? ProcessInfo.processInfo.environment["ACTIVITYPLUS_POINTER"].flatMap(Double.init) : nil
+    /// 0 = oldest … 1 = now.
+    @State private var hovered: Double?
+    private var pointer: Double? { hovered ?? DemoDriver.shared.pointer }
     /// In a narrow window the supporting figures give their place to the curves.
     @State private var wide = true
     @Environment(\.density) private var density
@@ -38,7 +39,7 @@ struct VitalsRecorder: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(lanes) { lane in
-                LaneRow(lane: lane, slots: slots, offset: pointedOffset, showsDetails: wide, pointer: $pointer) { open(lane.page) }
+                LaneRow(lane: lane, slots: slots, offset: pointedOffset, showsDetails: wide, pointer: $hovered) { open(lane.page) }
                 Divider().opacity(0.5)
             }
             axis

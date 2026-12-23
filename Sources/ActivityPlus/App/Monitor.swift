@@ -181,7 +181,9 @@ final class Monitor {
         self.timer = timer
     }
 
-    private func apply(_ snapshot: SystemSnapshot) {
+    private func apply(_ sampled: SystemSnapshot) {
+        guard !DemoDriver.shared.frozen else { return }
+        let snapshot = DemoDriver.shared.filter(sampled)
         sampleCount += 1
         // The first sample has no deltas (all rates 0); keep it for totals but not for charts.
         self.snapshot = snapshot

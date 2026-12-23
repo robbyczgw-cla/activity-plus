@@ -22,16 +22,17 @@ Activity Monitor lists about 900 processes. Activity+ folds them into the 80 or 
 
 <p align="center"><img src="docs/media/fold.gif" alt="Processes folding into the apps they belong to" width="720"></p>
 
-## New in 0.6
+## New in 0.7
 
-- **Universal binary (Apple silicon & Intel).** Activity+ now builds and runs natively on both Apple silicon and Intel Macs on macOS 15 or later.
-- **Any sensor in the menu bar.** Pin any individual temperature, fan, power, voltage or current sensor straight from the sensor list or Settings → Menu Bar.
-- **Live sleep assertions & multi-year battery ledger.** See which app is keeping your Mac awake right now, and track battery manufacture date, age and capacity (mAh) across years.
-- **Data usage per Wi-Fi & interface.** Daily received/sent totals for Today, 7 days and 30 days, without double-counting VPN traffic.
-- **USB & Thunderbolt topology + UPS status.** Inspect connected hubs, docks, negotiated link speeds and external USB UPS units separately from the Mac's own battery.
-- **Local web dashboard & Raycast extension.** Run `aplus serve` for a read-only browser dashboard, use the new Raycast extension in `raycast/`, or connect AI agents to 24 read-only MCP tools.
+![Overview with every reading on one time axis](docs/screenshots/overview.jpg)
 
-All changes are in the [release notes](docs/release-notes/v0.6.0.md).
+- **A new Overview.** One sentence on how your Mac is doing, then every reading on one shared time axis. Point at a moment to see what CPU, memory, GPU, disk, network, battery and temperature read right then.
+- **⌘K finds anything.** Pages, running apps and actions, by name. ⌘1–9 open the first pages.
+- **Easier to find your way around.** Related pages share one sidebar entry, a short welcome sets up a new Mac, and VoiceOver reads charts and app lists.
+- **Lighter.** With the window open, about three quarters less CPU: from 15 % to 4 % of one core on an M1 Max.
+- **More accurate.** When macOS ends a process for using too much memory, Activity+ now names that process instead of the largest app.
+
+All changes are in the [release notes](docs/release-notes/v0.7.0.md).
 
 ## Download
 

@@ -22,16 +22,17 @@ Die Aktivitätsanzeige listet rund 900 Prozesse. Activity+ fasst sie zu den rund
 
 <p align="center"><img src="docs/media/fold.gif" alt="Prozesse falten sich zu den Apps, zu denen sie gehören" width="720"></p>
 
-## Neu in 0.6
+## Neu in 0.7
 
-- **Universal-Binary (Apple silicon & Intel).** Activity+ läuft jetzt nativ auf Apple-silicon- und Intel-Macs ab macOS 15.
-- **Jeder Einzelsensor in der Menüleiste.** Hefte jeden Temperatur-, Lüfter-, Leistungs-, Spannungs- oder Stromsensor direkt aus der Sensorliste oder über Einstellungen → Menüleiste an.
-- **Live-Wachhalter & mehrjähriger Batterie-Verlauf.** Zeigt live, welche App deinen Mac gerade wach hält, und dokumentiert Herstellungsdatum, Alter und Kapazität (mAh) deiner Batterie über Jahre.
-- **Datenverbrauch pro WLAN & Schnittstelle.** Tagessummen für Heute, 7 Tage und 30 Tage – ohne doppelte Zählung von VPN-Traffic.
-- **USB-/Thunderbolt-Topologie & USV-Status.** Zeigt verbundene Hubs, Docks, ausgehandelte Link-Geschwindigkeiten sowie externe USB-USVs getrennt von der Mac-Batterie.
-- **Lokales Web-Dashboard & Raycast-Extension.** `aplus serve` startet ein lokales Read-only-Web-Dashboard, dazu gibt es eine neue Raycast-Extension in `raycast/` und 24 Read-only-Tools im MCP-Server.
+![Übersicht mit allen Messwerten auf einer Zeitachse](docs/screenshots/overview.jpg)
 
-Alle Änderungen stehen in den [Release Notes](docs/release-notes/v0.6.0.md) (englisch).
+- **Eine neue Übersicht.** Ein Satz dazu, wie es dem Mac geht, darunter alle Messwerte auf einer gemeinsamen Zeitachse. Wer auf einen Moment zeigt, sieht, was CPU, Speicher, GPU, Festplatte, Netzwerk, Batterie und Temperatur genau dann gemessen haben.
+- **⌘K findet alles.** Seiten, laufende Apps und Aktionen, einfach beim Namen. ⌘1–9 öffnet die ersten Seiten.
+- **Übersichtlicher.** Verwandte Seiten teilen sich einen Eintrag in der Seitenleiste, ein kurzer Willkommen-Ablauf richtet einen neuen Mac ein, und VoiceOver liest Diagramme und App-Listen vor.
+- **Sparsamer.** Mit offenem Fenster rund drei Viertel weniger CPU: statt 15 % nur noch 4 % eines Kerns auf einem M1 Max.
+- **Genauer.** Beendet macOS einen Prozess wegen zu hohen Speicherverbrauchs, nennt Activity+ jetzt diesen Prozess und nicht mehr die größte App.
+
+Alle Änderungen stehen in den [Release Notes](docs/release-notes/v0.7.0.md) (englisch).
 
 ## Download
 

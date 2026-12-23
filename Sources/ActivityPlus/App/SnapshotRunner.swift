@@ -22,6 +22,9 @@ enum SnapshotRunner {
             .split(separator: ",").map(String.init)
         let warmup = Double(ProcessInfo.processInfo.environment["ACTIVITYPLUS_WARMUP"] ?? "12") ?? 12
         Task { @MainActor in
+            // macOS remembers a window that was closed or hidden in the last run; snapshots always need it.
+            try? await Task.sleep(for: .seconds(1))
+            if !NSApp.windows.contains(where: { $0.identifier?.rawValue.contains("main") == true && $0.isVisible }) { WindowOpener.openMain() }
             // Long-running scans start right away so their results are on screen by snapshot time.
             if pages.contains("storage") { AppServices.shared.scanStorage() }
             if pages.contains("startup") || pages.contains("diagnosis") { AppServices.shared.scanStartupItems() }
@@ -53,7 +56,7 @@ enum SnapshotRunner {
             // ACTIVITYPLUS_FILM=1 films a real "Find the Cause" run on the GPU page as numbered PNG frames
             // (15 per second) for the demo video, instead of the page snapshots.
             if ProcessInfo.processInfo.environment["ACTIVITYPLUS_FILM"] != nil {
-                await film(to: dir)
+                if ProcessInfo.processInfo.environment["ACTIVITYPLUS_FILM"] == "tour" { await filmTour(to: dir) } else { await film(to: dir) }
                 NSApp.terminate(nil)
                 return
             }
@@ -118,6 +121,44 @@ enum SnapshotRunner {
         try? await Task.sleep(for: .seconds(1))
         NSLog("search test: closed=%d page=%@", AppServices.shared.showsQuickSearch ? 0 : 1, window.title)
         save(view, to: "\(dir)/search-3-return.png")
+    }
+
+    /// ACTIVITYPLUS_FILM=tour: frames of the Overview crosshair, a ⌘K search and the main pages, for the release film.
+    private static func filmTour(to dir: String) async {
+        guard let window = NSApp.windows.first(where: { $0.title == "Activity+" || $0.identifier?.rawValue.contains("main") == true }),
+              let view = window.contentView else { return }
+        func shoot(_ name: String, after seconds: Double = 0.05) async {
+            try? await Task.sleep(for: .seconds(seconds))
+            save(view, to: "\(dir)/\(name).png")
+        }
+        func show(_ page: String) { NotificationCenter.default.post(name: selectNotification, object: page) }
+        for page in ["metric:cpu", "metric:memory", "metric:network", "metric:disk", "sensors", "history", "sessions", "weekly", "battery", "diagnosis"] {
+            show(page)
+            await shoot("page-" + page.replacingOccurrences(of: ":", with: "-"), after: 3)
+        }
+        show("overview")
+        await shoot("overview", after: 2.5)
+        DemoDriver.shared.frozen = true
+        for frame in 0..<120 {
+            let t = Double(frame) / 119
+            DemoDriver.shared.pointer = 0.97 - 0.75 * (t * t * (3 - 2 * t))
+            await shoot(String(format: "sweep-%03d", frame))
+        }
+        DemoDriver.shared.pointer = nil
+        AppServices.shared.showsQuickSearch = true
+        await shoot("search-0", after: 1)
+        for (index, character) in "storage".enumerated() {
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                 context: nil, characters: String(character), charactersIgnoringModifiers: String(character), isARepeat: false, keyCode: 0)
+                    .map(window.sendEvent)
+            }
+            await shoot("search-\(index + 1)", after: 0.25)
+        }
+        AppServices.shared.showsQuickSearch = false
+        DemoDriver.shared.frozen = false
+        show("storage")
+        await shoot("page-storage", after: 4)
     }
 
     private static func film(to dir: String) async {
