@@ -26,6 +26,15 @@ struct MetricDetailView: View {
         }
         .searchable(text: $search, placement: .toolbar, prompt: "Search apps and processes")
         .navigationTitle(metric.title)
+        .onAppear(perform: takeRequestedSearch)
+        .onChange(of: AppServices.shared.requestedSearch) { takeRequestedSearch() }
+    }
+
+    /// ⌘K opens this page filtered to one app.
+    private func takeRequestedSearch() {
+        guard let wanted = AppServices.shared.requestedSearch else { return }
+        search = wanted
+        AppServices.shared.requestedSearch = nil
     }
 
     @ViewBuilder private var header: some View {
@@ -34,96 +43,80 @@ struct MetricDetailView: View {
         let interval = monitor.interval
         switch metric {
         case .cpu:
-            HStack(alignment: .top, spacing: density.grid) {
-                Card {
-                    CardHeader(title: "CPU", systemImage: "cpu", tint: metric.tint, trailing: SystemSampler.chipName)
-                    BigNumber(text: Format.percent(s.cpu.total), size: 36)
-                    StatLine(label: "User", value: Format.percent(s.cpu.user), tint: .blue)
-                    StatLine(label: "System", value: Format.percent(s.cpu.system), tint: .red)
-                    StatLine(label: "Idle", value: Format.percent(s.cpu.idle))
-                    StatLine(label: "Load average", value: String(format: "%.2f  %.2f  %.2f", locale: Format.locale, s.cpu.loadAverage.0, s.cpu.loadAverage.1, s.cpu.loadAverage.2))
-                    StatLine(label: "Thermal state", value: s.thermal.rawValue)
-                    if let e = s.chip.efficiencyMHz { StatLine(label: "E-cores clock", value: Self.clock(e)) }
-                    if let p = s.chip.performanceMHz { StatLine(label: "P-cores clock", value: Self.clock(p)) }
-                    if let w = s.chip.cpuWatts { StatLine(label: "CPU power", value: Format.watts(w)) }
-                }
-                .frame(width: 280 * uiScale)
-                Card {
-                    LiveChart(lines: [
-                        .init(name: String(localized: "User"), values: h.cpuUser.history, color: .blue),
-                        .init(name: String(localized: "System"), values: h.cpuSystem.history, color: .red),
-                    ], format: { Format.percent($0) }, maxValue: 100, interval: interval)
-                    .frame(height: 150)
-                    CoreGrid(cores: s.cpu.perCore, clusters: s.cpu.clusters)
-                }
+            MetricHero {
+                CardHeader(title: "CPU", systemImage: "cpu", tint: metric.tint, trailing: SystemSampler.chipName)
+                BigNumber(text: Format.percent(s.cpu.total), size: 36)
+                StatLine(label: "User", value: Format.percent(s.cpu.user), tint: .blue)
+                StatLine(label: "System", value: Format.percent(s.cpu.system), tint: .red)
+                StatLine(label: "Idle", value: Format.percent(s.cpu.idle))
+                StatLine(label: "Load average", value: String(format: "%.2f  %.2f  %.2f", locale: Format.locale, s.cpu.loadAverage.0, s.cpu.loadAverage.1, s.cpu.loadAverage.2))
+                StatLine(label: "Thermal state", value: s.thermal.rawValue)
+                if let e = s.chip.efficiencyMHz { StatLine(label: "E-cores clock", value: Self.clock(e)) }
+                if let p = s.chip.performanceMHz { StatLine(label: "P-cores clock", value: Self.clock(p)) }
+                if let w = s.chip.cpuWatts { StatLine(label: "CPU power", value: Format.watts(w)) }
+            } graph: {
+                LiveChart(lines: [
+                    .init(name: String(localized: "User"), values: h.cpuUser.history, color: .blue),
+                    .init(name: String(localized: "System"), values: h.cpuSystem.history, color: .red),
+                ], format: { Format.percent($0) }, maxValue: 100, interval: interval)
+                .frame(minHeight: 150, maxHeight: .infinity)
+                CoreGrid(cores: s.cpu.perCore, clusters: s.cpu.clusters)
             }
             #if arch(arm64)
             CoreTypeCard(apps: s.apps)
             #endif
         case .memory:
-            HStack(alignment: .top, spacing: density.grid) {
-                Card {
-                    CardHeader(title: "Memory", systemImage: "memorychip", tint: metric.tint, trailing: String(localized: "of \(Format.memory(s.memory.total))"))
-                    HStack { BigNumber(text: Format.memory(s.memory.used), size: 36); Spacer(); PressureBadge(pressure: s.memory.pressure) }
-                    MemoryBar(stats: s.memory)
-                    StatLine(label: "App memory", value: Format.memory(s.memory.app), tint: .purple)
-                    StatLine(label: "Wired", value: Format.memory(s.memory.wired), tint: .orange)
-                    StatLine(label: "Compressed", value: Format.memory(s.memory.compressed), tint: .pink)
-                    StatLine(label: "Cached files", value: Format.memory(s.memory.cachedFiles), tint: .gray)
-                    StatLine(label: "Swap used", value: Format.memory(s.memory.swapUsed))
-                }
-                .frame(width: 280 * uiScale)
-                Card {
-                    LiveChart(lines: [.init(name: String(localized: "Used"), values: h.memory.history, color: metric.tint)],
-                              format: { Format.memory(UInt64($0)) }, maxValue: Double(s.memory.total), interval: interval, quarters: true)
-                    .frame(height: 220)
-                }
+            MetricHero {
+                CardHeader(title: "Memory", systemImage: "memorychip", tint: metric.tint, trailing: String(localized: "of \(Format.memory(s.memory.total))"))
+                HStack { BigNumber(text: Format.memory(s.memory.used), size: 36); Spacer(); PressureBadge(pressure: s.memory.pressure) }
+                MemoryBar(stats: s.memory)
+                StatLine(label: "App memory", value: Format.memory(s.memory.app), tint: .purple)
+                StatLine(label: "Wired", value: Format.memory(s.memory.wired), tint: .orange)
+                StatLine(label: "Compressed", value: Format.memory(s.memory.compressed), tint: .pink)
+                StatLine(label: "Cached files", value: Format.memory(s.memory.cachedFiles), tint: .gray)
+                StatLine(label: "Swap used", value: Format.memory(s.memory.swapUsed))
+            } graph: {
+                LiveChart(lines: [.init(name: String(localized: "Used"), values: h.memory.history, color: metric.tint)],
+                          format: { Format.memory(UInt64($0)) }, maxValue: Double(s.memory.total), interval: interval, quarters: true)
+                .frame(minHeight: 150, maxHeight: .infinity)
             }
             #if arch(arm64)
             NeuralEngineCard(apps: s.apps, watts: s.chip.aneWatts)
             #endif
         case .gpu:
-            HStack(alignment: .top, spacing: density.grid) {
-                Card {
-                    CardHeader(title: "GPU", systemImage: "square.stack.3d.up", tint: metric.tint, trailing: s.gpu?.name)
-                    BigNumber(text: Format.percent(s.gpu?.utilization ?? 0), size: 36)
-                    StatLine(label: "Memory in use", value: Format.memory(s.gpu?.memoryInUse ?? 0))
-                    if let mhz = s.chip.gpuMHz { StatLine(label: "Clock", value: s.chip.gpuMaxMHz.map { "\(Self.clock(mhz)) of \(Self.clock($0))" } ?? Self.clock(mhz)) }
-                    if let w = s.chip.gpuWatts { StatLine(label: "Power", value: Format.watts(w)) }
-                    if let t = s.sensors.gpuTemperature { StatLine(label: "Temperature", value: Format.temperature(t)) }
-                    StatLine(label: "Average", value: Format.percent(h.gpu.average))
-                    StatLine(label: "Peak", value: Format.percent(h.gpu.peak))
-                }
-                .frame(width: 280 * uiScale)
-                Card {
-                    LiveChart(lines: [.init(name: "GPU", values: h.gpu.history, color: metric.tint)],
-                              format: { Format.percent($0) }, maxValue: 100, interval: interval)
-                    .frame(height: 150)
-                }
+            MetricHero {
+                CardHeader(title: "GPU", systemImage: "square.stack.3d.up", tint: metric.tint, trailing: s.gpu?.name)
+                BigNumber(text: Format.percent(s.gpu?.utilization ?? 0), size: 36)
+                StatLine(label: "Memory in use", value: Format.memory(s.gpu?.memoryInUse ?? 0))
+                if let mhz = s.chip.gpuMHz { StatLine(label: "Clock", value: s.chip.gpuMaxMHz.map { "\(Self.clock(mhz)) of \(Self.clock($0))" } ?? Self.clock(mhz)) }
+                if let w = s.chip.gpuWatts { StatLine(label: "Power", value: Format.watts(w)) }
+                if let t = s.sensors.gpuTemperature { StatLine(label: "Temperature", value: Format.temperature(t)) }
+                StatLine(label: "Average", value: Format.percent(h.gpu.average))
+                StatLine(label: "Peak", value: Format.percent(h.gpu.peak))
+            } graph: {
+                LiveChart(lines: [.init(name: "GPU", values: h.gpu.history, color: metric.tint)],
+                          format: { Format.percent($0) }, maxValue: 100, interval: interval)
+                .frame(minHeight: 150, maxHeight: .infinity)
             }
             GPUCauseCard()
             DisplaysCard()
         case .disk:
-            HStack(alignment: .top, spacing: density.grid) {
-                Card {
-                    CardHeader(title: s.disk.volumeName, systemImage: "internaldrive", tint: metric.tint, trailing: "free")
-                    BigNumber(text: Format.storage(s.disk.free), size: 36)
-                    UsageBar(fraction: 1 - Double(s.disk.free) / Double(max(1, s.disk.total)), tint: metric.tint)
-                    StatLine(label: "Reading", value: Format.rate(s.disk.readRate), tint: .orange)
-                    StatLine(label: "Writing", value: Format.rate(s.disk.writeRate), tint: .brown)
-                    StatLine(label: "Read since launch", value: Format.storage(s.disk.readSinceLaunch))
-                    StatLine(label: "Written since launch", value: Format.storage(s.disk.writtenSinceLaunch))
-                    Button("See what takes the space") { AppServices.shared.requestedPage = "storage" }
-                        .buttonStyle(.link)
-                }
-                .frame(width: 280 * uiScale)
-                Card {
-                    LiveChart(lines: [
-                        .init(name: String(localized: "Read"), values: h.diskRead.history, color: .orange),
-                        .init(name: String(localized: "Write"), values: h.diskWrite.history, color: .brown),
-                    ], format: Format.rate, interval: interval)
-                    .frame(height: 170)
-                }
+            MetricHero {
+                CardHeader(title: s.disk.volumeName, systemImage: "internaldrive", tint: metric.tint, trailing: String(localized: "Free of \(Format.storage(s.disk.total))"))
+                BigNumber(text: Format.storage(s.disk.free), size: 36)
+                UsageBar(fraction: 1 - Double(s.disk.free) / Double(max(1, s.disk.total)), tint: metric.tint)
+                StatLine(label: "Reading", value: Format.rate(s.disk.readRate), tint: .orange)
+                StatLine(label: "Writing", value: Format.rate(s.disk.writeRate), tint: .brown)
+                StatLine(label: "Read since launch", value: Format.storage(s.disk.readSinceLaunch))
+                StatLine(label: "Written since launch", value: Format.storage(s.disk.writtenSinceLaunch))
+                Button("See what takes the space") { AppServices.shared.requestedPage = "storage" }
+                    .buttonStyle(.link)
+            } graph: {
+                LiveChart(lines: [
+                    .init(name: String(localized: "Read"), values: h.diskRead.history, color: .orange),
+                    .init(name: String(localized: "Write"), values: h.diskWrite.history, color: .brown),
+                ], format: Format.rate, interval: interval)
+                .frame(minHeight: 150, maxHeight: .infinity)
             }
             SlowUSBNote()
             DrivesCard(drives: s.drives)
@@ -131,23 +124,19 @@ struct MetricDetailView: View {
             SSDWearCard(drive: s.drives.first { $0.isInternal && $0.nvmeHealth != nil })
             SpeedTestCard()
         case .network:
-            HStack(alignment: .top, spacing: density.grid) {
-                Card {
-                    CardHeader(title: "Network", systemImage: "network", tint: metric.tint)
-                    BigNumber(text: Format.networkRate(s.network.inRate), size: 36)
-                    StatLine(label: "Downloading", value: Format.networkRate(s.network.inRate), tint: .teal)
-                    StatLine(label: "Uploading", value: Format.networkRate(s.network.outRate), tint: .indigo)
-                    StatLine(label: "Received since launch", value: Format.storage(s.network.receivedSinceLaunch))
-                    StatLine(label: "Sent since launch", value: Format.storage(s.network.sentSinceLaunch))
-                }
-                .frame(width: 280 * uiScale)
-                Card {
-                    LiveChart(lines: [
-                        .init(name: String(localized: "Down"), values: h.netIn.history, color: .teal),
-                        .init(name: String(localized: "Up"), values: h.netOut.history, color: .indigo),
-                    ], format: Format.rate, interval: interval)
-                    .frame(height: 150)
-                }
+            MetricHero {
+                CardHeader(title: "Network", systemImage: "network", tint: metric.tint)
+                BigNumber(text: Format.networkRate(s.network.inRate), size: 36)
+                StatLine(label: "Downloading", value: Format.networkRate(s.network.inRate), tint: .teal)
+                StatLine(label: "Uploading", value: Format.networkRate(s.network.outRate), tint: .indigo)
+                StatLine(label: "Received since launch", value: Format.storage(s.network.receivedSinceLaunch))
+                StatLine(label: "Sent since launch", value: Format.storage(s.network.sentSinceLaunch))
+            } graph: {
+                LiveChart(lines: [
+                    .init(name: String(localized: "Down"), values: h.netIn.history, color: .teal),
+                    .init(name: String(localized: "Up"), values: h.netOut.history, color: .indigo),
+                ], format: Format.rate, interval: interval)
+                .frame(minHeight: 150, maxHeight: .infinity)
             }
             NetworkDetailsCard()
             NetworkUsageCard()
@@ -199,7 +188,7 @@ struct DrivesCard: View {
                             if let model = drive.model { Text(model).appFont(.caption).foregroundStyle(.secondary) }
                             Spacer()
                             if let smart = drive.smartStatus {
-                                Label(smart, systemImage: smart == "Verified" ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+                                Label(smart == "Verified" ? String(localized: "Verified") : String(localized: "Failing"), systemImage: smart == "Verified" ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                                     .appFont(.caption).foregroundStyle(smart == "Verified" ? .green : .red)
                             }
                         }
@@ -350,6 +339,8 @@ struct CoreGrid: View {
                         Text(cluster(index)?.letter ?? "P").appFont(size: 9).foregroundStyle(.tertiary)
                     }
                     .help(String(localized: "Core \(index + 1): \(Format.percent(value))"))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(String(localized: "Core \(index + 1): \(Format.percent(value))"))
                 }
             }
             if showsLegend {

@@ -144,11 +144,11 @@ private struct FlowChips: View {
     let active: Double?
 
     var body: some View {
-        HStack(spacing: 6) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 78, maximum: 110), spacing: 6, alignment: .leading)], alignment: .leading, spacing: 6) {
             ForEach(profiles, id: \.self) { p in
                 let on = active.map { abs($0 - p.volts) < 0.5 } ?? false
                 Text(String(format: "%.0f V · %.0f W", locale: Format.locale, p.volts, p.watts))
-                    .appFont(.caption, monospacedDigit: true)
+                    .appFont(.caption, monospacedDigit: true).lineLimit(1).fixedSize()
                     .padding(.horizontal, 7).padding(.vertical, 3)
                     .background(on ? Color.yellow.opacity(0.25) : Color.secondary.opacity(0.12), in: Capsule())
                     .fontWeight(on ? .semibold : .regular)

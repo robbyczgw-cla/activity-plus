@@ -75,7 +75,7 @@ struct ProjectsView: View {
                         Text("Other open ports (\(services.projects.otherPorts.count))").appFont(.headline)
                     }
                     .padding(16)
-                    .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14))
+                    .background(Color.cardFill, in: RoundedRectangle(cornerRadius: 14))
                 }
             }
             .padding(density.page)

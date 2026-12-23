@@ -15,6 +15,25 @@ enum SidebarItem: Hashable {
         let title: String
         let icon: String
         let section: String
+
+        var localizedTitle: String { Bundle.main.localizedString(forKey: title, value: title, table: nil) }
+    }
+
+    /// Pages that share one sidebar row and switch with tabs at the top. The first visible one stands for the group,
+    /// so on a Mac without a battery "Sleep" still has its own row.
+    static let groups: [[SidebarItem]] = [[.history, .sessions, .weekly], [.alerts, .automations], [.battery, .sleep]]
+
+    var group: [SidebarItem] { Self.groups.first { $0.contains(self) } ?? [self] }
+
+    /// The rows of the sidebar: visible pages, one per group.
+    static func sidebarPages(hidden: String, hasBattery: Bool) -> [Page] {
+        let shown = visible(hidden: hidden, hasBattery: hasBattery)
+        return shown.filter { page in page.item.group.first { item in shown.contains { $0.item == item } } == page.item }
+    }
+
+    static func visible(hidden: String, hasBattery: Bool) -> [Page] {
+        let hidden = Set(hidden.split(separator: ",").map(String.init))
+        return pages.filter { !hidden.contains($0.key) && ($0.item != .battery || hasBattery) }
     }
 
     /// Every page in sidebar order. The sidebar, Settings → Window and saved selections all come from this list.
@@ -36,7 +55,7 @@ enum SidebarItem: Hashable {
         Page(item: .automations, key: "automations", title: "Automations", icon: "wand.and.stars", section: String(localized: "Tools")),
         Page(item: .sound, key: "sound", title: "Sound", icon: "speaker.wave.2", section: String(localized: "Tools")),
         Page(item: .diagnosis, key: "diagnosis", title: "Why Is It Slow?", icon: "stethoscope", section: String(localized: "Maintenance")),
-        Page(item: .sleep, key: "sleep", title: "Sleep & Battery Drain", icon: "moon.zzz", section: String(localized: "Maintenance")),
+        Page(item: .sleep, key: "sleep", title: "Sleep", icon: "moon.zzz", section: String(localized: "Maintenance")),
         Page(item: .startup, key: "startup", title: "Startup Items", icon: "power", section: String(localized: "Maintenance")),
     ]
 
@@ -65,14 +84,23 @@ struct ContentView: View {
 
     private let sections = ["", String(localized: "Resources"), String(localized: "Tools"), String(localized: "Maintenance")]
 
+    /// Battery only on Macs (or with a UPS or accessories) that have one.
+    private var hasBattery: Bool { monitor.snapshot.battery != nil || !monitor.snapshot.ups.isEmpty || !services.accessories.isEmpty }
+
     private func visiblePages(in section: String) -> [SidebarItem.Page] {
-        let hidden = Set(hiddenPages.split(separator: ",").map(String.init))
-        return SidebarItem.pages.filter { page in
-            guard page.section == section, !hidden.contains(page.key) else { return false }
-            // Battery only on Macs (or with a UPS or accessories) that have one.
-            if page.item == .battery { return monitor.snapshot.battery != nil || !monitor.snapshot.ups.isEmpty || !services.accessories.isEmpty }
-            return true
-        }
+        SidebarItem.sidebarPages(hidden: hiddenPages, hasBattery: hasBattery).filter { $0.section == section }
+    }
+
+    /// The open page's tabs, when its group has more than one visible page.
+    private var tabs: [SidebarItem.Page] {
+        let group = (selection ?? .overview).group
+        guard group.count > 1 else { return [] }
+        return SidebarItem.visible(hidden: hiddenPages, hasBattery: hasBattery).filter { group.contains($0.item) }
+    }
+
+    /// The sidebar highlights the row that stands for the open page's group.
+    private var sidebarSelection: Binding<SidebarItem?> {
+        Binding(get: { tabs.first?.item ?? selection }, set: { selection = $0 })
     }
 
     @ViewBuilder private func row(_ page: SidebarItem.Page) -> some View {
@@ -85,7 +113,7 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $selection) {
+            List(selection: sidebarSelection) {
                 ForEach(sections, id: \.self) { section in
                     if section.isEmpty {
                         ForEach(visiblePages(in: section), id: \.key) { row($0) }
@@ -101,12 +129,38 @@ struct ContentView: View {
             // A hidden or fully covered window renders nothing: charts would otherwise redraw every sample.
             if monitor.windowVisible {
                 // An opaque window background (instead of the translucent default) also keeps snapshots faithful.
-                detail.scaledBaseFont().background(Color(nsColor: .windowBackgroundColor))
+                VStack(spacing: 0) {
+                    if tabs.count > 1 {
+                        Picker("", selection: $selection) {
+                            ForEach(tabs, id: \.key) { Text($0.localizedTitle).tag(Optional($0.item)) }
+                        }
+                        .pickerStyle(.segmented).labelsHidden().fixedSize()
+                        .padding(.top, 14).padding(.bottom, 2)
+                        .accessibilityLabel("Pages")
+                    }
+                    detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .scaledBaseFont().background(Color(nsColor: .windowBackgroundColor))
             } else {
                 Color.clear
             }
         }
+        .overlay(alignment: .top) {
+            if services.showsQuickSearch {
+                ZStack(alignment: .top) {
+                    Color.black.opacity(0.12).ignoresSafeArea().onTapGesture { services.showsQuickSearch = false }
+                    QuickSearchView { services.showsQuickSearch = false }.padding(.top, 70)
+                }
+            }
+        }
+        .sheet(isPresented: Bindable(services).showsWelcome) {
+            WelcomeView { services.showsWelcome = false }.environment(monitor).environment(services)
+        }
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { services.showsQuickSearch.toggle() } label: { Label("Search…", systemImage: "magnifyingglass") }
+                    .help("Search pages, apps and actions (⌘K)")
+            }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button("Save Share Card (Light)") { exportCard(dark: false) }
@@ -188,6 +242,10 @@ struct ContentView: View {
         case .projects:
             let count = services.projects.projects.flatMap(\.servers).count
             return count > 0 ? Text("\(count)") : nil
+        case .history:
+            return services.recording == nil ? nil : Text("REC").foregroundStyle(.red)
+        case .alerts where !services.pendingAutomations.isEmpty:
+            return Text("\(services.pendingAutomations.count)").foregroundStyle(.orange)
         case .alerts:
             let count = services.alerts.filter { $0.date > Date().addingTimeInterval(-86_400) }.count
             return count > 0 ? Text("\(count)") : nil

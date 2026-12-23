@@ -205,12 +205,16 @@ struct HistoryView: View {
 
     private func total(_ title: String, _ value: String, _ tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(LocalizedStringKey(title)).appFont(.caption).foregroundStyle(tint)
+            HStack(spacing: 6) {
+                Circle().fill(tint).frame(width: 7, height: 7)
+                Text(LocalizedStringKey(title)).appFont(.caption).foregroundStyle(.secondary)
+            }
             BigNumber(text: value, size: 22)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+        .background(Color.cardFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.separator.opacity(0.5)))
     }
 
     private func value(_ app: HistoryStore.AppTotal) -> Double {

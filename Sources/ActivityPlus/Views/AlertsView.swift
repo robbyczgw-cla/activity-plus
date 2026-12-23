@@ -34,7 +34,8 @@ struct AlertsView: View {
                     .padding(.vertical, 4)
                 }
             }
-            .frame(minWidth: 380)
+            .scrollContentBackground(.hidden)
+            .frame(minWidth: 300, idealWidth: 460)
 
             Form {
                 Section {
@@ -70,7 +71,7 @@ struct AlertsView: View {
                 }
             }
             .formStyle(.grouped)
-            .frame(minWidth: 300, idealWidth: 340)
+            .frame(minWidth: 250, idealWidth: 340)
         }
         .navigationTitle("Alerts")
         .toolbar {

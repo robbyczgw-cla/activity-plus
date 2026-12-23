@@ -286,16 +286,7 @@ private struct BusyRow: View {
         }
     }
 
-    private func quit(force: Bool = false) {
-        let count = app.processes.count
-        guard Confirm.ask(force ? String(localized: "Force quit \(app.name)?") : String(localized: "Quit \(app.name)?"),
-                          String(localized: "\(count) processes will close.")
-                            + (force ? String(localized: " Unsaved changes will be lost.") : ""),
-                          button: force ? String(localized: "Force Quit") : String(localized: "Quit")) else { return }
-        if case .denied(let message) = ProcessActions.quit(app, force: force) {
-            _ = Confirm.ask(String(localized: "Could not quit"), message, button: "OK", cancel: false)
-        }
-    }
+    private func quit(force: Bool = false) { ProcessActions.confirmAndQuit(app, force: force) }
 }
 
 /// A modal confirmation that works from the menu bar panel (SwiftUI dialogs there can close the panel first).

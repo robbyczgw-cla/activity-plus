@@ -145,6 +145,13 @@ private struct AppRow: View {
         .background(hovering ? Color.primary.opacity(0.04) : .clear, in: RoundedRectangle(cornerRadius: 8))
         .onHover { hovering = $0 }
         .onTapGesture(perform: toggle)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(app.name)
+        .accessibilityValue("\(metric.title) \(metric.format(metric.value(app)))")
+        .accessibilityHint(isExpanded ? String(localized: "Hides the processes") : String(localized: "Shows the processes"))
+        .accessibilityAction(.default, toggle)
+        .accessibilityAction(named: Text("Quit \(app.name)…")) { onQuit(false) }
         .contextMenu {
             Button("Quit \(app.name)…") { onQuit(false) }
             Button("Force Quit \(app.name)…") { onQuit(true) }

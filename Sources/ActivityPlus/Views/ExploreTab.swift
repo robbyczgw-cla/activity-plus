@@ -68,7 +68,7 @@ struct ExploreTab: View {
             if model.selection == .home && !model.isCustomRoot {
                 CardHeader(title: "Reading your home folder", systemImage: "magnifyingglass", tint: .blue)
             } else {
-                Label("Reading “\(model.rootTitle)”", systemImage: "magnifyingglass").appFont(.headline).foregroundStyle(.blue)
+                Label("Reading “\(model.rootTitle)”", systemImage: "magnifyingglass").appFont(.headline)
             }
             progressRow(fraction: fraction, item: item, model: model)
             Text("This takes a moment the first time. The map is kept, so it opens instantly next time.")

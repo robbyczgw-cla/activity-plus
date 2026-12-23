@@ -6,6 +6,9 @@ struct ActivityPlusApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     private let monitor = Monitor.shared
 
+    // Before any view or service reads (and thereby stores) its defaults.
+    init() { WelcomeView.markIfFirstLaunch() }
+
     var body: some Scene {
         Window("Activity+", id: "main") {
             ContentView()
@@ -16,6 +19,7 @@ struct ActivityPlusApp: App {
         .defaultSize(width: 1080, height: 720)
         .commands {
             CommandGroup(after: .appInfo) { CheckForUpdatesButton() }
+            GoCommands()
         }
 
 

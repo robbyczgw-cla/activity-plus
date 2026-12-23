@@ -10,12 +10,17 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
     func install() {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
-        let run = UNNotificationAction(identifier: "run", title: "Do it", options: [])
-        let skip = UNNotificationAction(identifier: "skip", title: "Not now", options: [])
+        let run = UNNotificationAction(identifier: "run", title: String(localized: "Do it"), options: [])
+        let skip = UNNotificationAction(identifier: "skip", title: String(localized: "Not now"), options: [])
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.automationCategory, actions: [run, skip], intentIdentifiers: []),
         ])
-        center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        // On a new Mac the welcome explains first what the notifications are for.
+        if !WelcomeView.isPending { requestPermission() }
+    }
+
+    func requestPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
     @MainActor func askAboutAutomation(_ match: AutomationMatch) {

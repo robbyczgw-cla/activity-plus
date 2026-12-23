@@ -6,7 +6,7 @@ macOS system monitor (Vitals alternative + extras). SwiftPM, no Xcode project. P
 - Toolchain: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` (the default CLT has an old SDK). `scripts/build-app.sh` sets it.
 - `scripts/build-app.sh --run` → `dist/Activity+.app` (ad-hoc signed) and launch.
 - `swift test` — Swift Testing, pure logic in ActivityCore.
-- **Visual check without screen-recording permission:** `ACTIVITYPLUS_SNAPSHOTS=/tmp/shots [ACTIVITYPLUS_PAGES=overview,metric:cpu,…] [ACTIVITYPLUS_WARMUP=12] dist/Activity+.app/Contents/MacOS/ActivityPlus` renders every page, the menu bar panel and both share cards to PNG, then quits. `screencapture` does not work from the agent shell. `ACTIVITYPLUS_WINDOW_SIZE=1080x1700` renders long pages in full. Afterwards check `pgrep -fl dist/Activity+.app`: a run that stops early can leave a dev copy running, and its menu bar items then appear twice next to the installed app.
+- **Visual check without screen-recording permission:** `ACTIVITYPLUS_SNAPSHOTS=/tmp/shots [ACTIVITYPLUS_PAGES=overview,metric:cpu,…] [ACTIVITYPLUS_WARMUP=12] dist/Activity+.app/Contents/MacOS/ActivityPlus` renders every page, the menu bar panel and both share cards to PNG, then quits. `screencapture` does not work from the agent shell. `ACTIVITYPLUS_WINDOW_SIZE=1080x1700` renders long pages in full (check 820x700 too, the smallest window). `ACTIVITYPLUS_POINTER=0.6` shows the Overview crosshair, `ACTIVITYPLUS_TEST_SEARCH=1` drives ⌘K with key events. Afterwards check `pgrep -fl dist/Activity+.app`: a run that stops early can leave a dev copy running, and its menu bar items then appear twice next to the installed app.
 - `.build/debug/aplus [--memory|--json|--bench|--hardware [--verbose]]` to sanity-check numbers, per-sampler timings, and IOReport/network/sensor readers. `aplus mcp` runs the MCP server.
 
 ## Localization
@@ -22,6 +22,9 @@ macOS system monitor (Vitals alternative + extras). SwiftPM, no Xcode project. P
 - `AppGrouper`: responsible pid → outermost `.app` → parent chain → "macOS"/tool.
 - App layer: `Monitor` (live data + in-memory series) → observers → `AppServices` (history, alerts, projects, accessories, startup/storage state).
 - `ImageRenderer` on XDR Macs produces 16-bit PQ HDR images; always redraw into 8-bit sRGB before saving PNGs (see `ShareCard.pngData`).
+
+- UI rules since 0.7: color marks data and symbols, not titles; surfaces use `Color.cardFill`; the top of a metric page is one `MetricHero`; related pages are grouped in `SidebarItem.groups` and share a sidebar row.
+- No implicit `.animation(value:)` on anything that changes with every sample: it redraws the window at full frame rate. Measure an open window (`ps -o time=`) before and after.
 
 ## Release
 - `scripts/release.sh` signs with "Developer ID Application: Robert Czesany (P35939S43T)" (hardened runtime, `Resources/ActivityPlus.entitlements`), notarizes with an App Store Connect API key stored as the keychain profile `activityplus`, staples. `--publish` also builds the Sparkle appcast (EdDSA key in the login keychain, account `activityplus`) and creates the GitHub release on robbyczgw-cla/activity-plus with `docs/release-notes/v<version>.md`. It also bumps the Homebrew cask in `../homebrew-tap` (github.com/robbyczgw-cla/homebrew-tap). `--site` updates the homepage; `--site --publish` does both with one build and one notarization.

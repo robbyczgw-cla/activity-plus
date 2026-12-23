@@ -85,14 +85,14 @@ struct SensorListCard: View {
         Card {
             HStack {
                 CardHeader(title: "All sensors", systemImage: "list.bullet.rectangle", tint: .secondary,
-                           trailing: readings.isEmpty ? "reading…" : "\(filtered.count) of \(readings.count)")
+                           trailing: readings.isEmpty ? "reading…" : String(localized: "\(filtered.count) of \(readings.count)"))
             }
             HStack {
-                Picker("", selection: $kind) {
-                    Text("All").tag(SensorReading.Kind?.none)
-                    ForEach(SensorReading.Kind.allCases, id: \.self) { Text($0.rawValue.capitalized).tag(Optional($0)) }
+                ViewThatFits(in: .horizontal) {
+                    kindPicker.pickerStyle(.segmented).fixedSize()
+                    kindPicker.pickerStyle(.menu).fixedSize()
                 }
-                .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 420)
+                Spacer(minLength: 8)
                 TextField("Search", text: $search).textFieldStyle(.roundedBorder).frame(width: 160)
                 Toggle("Unnamed", isOn: $showRaw).toggleStyle(.checkbox).help("Also show SMC keys without a known name")
             }
@@ -116,6 +116,14 @@ struct SensorListCard: View {
         .onReceive(NotificationCenter.default.publisher(for: MenuBarItemStore.changed)) { _ in
             pinnedSensorIDs = MenuBarItemStore.pinnedSensorIDs()
         }
+    }
+
+    private var kindPicker: some View {
+        Picker("", selection: $kind) {
+            Text("All").tag(SensorReading.Kind?.none)
+            ForEach(SensorReading.Kind.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue.capitalized)).tag(Optional($0)) }
+        }
+        .labelsHidden()
     }
 
     private var filtered: [SensorReading] {

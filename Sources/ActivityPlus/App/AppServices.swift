@@ -223,6 +223,10 @@ final class AppServices {
     private(set) var week = HistoryStore.Totals()
     /// A page the main window should show next (set by the menu bar panel).
     var requestedPage: String?
+    var showsQuickSearch = false
+    var showsWelcome = WelcomeView.isPending
+    /// Search text for the next metric page that opens (set by ⌘K).
+    var requestedSearch: String?
     @ObservationIgnored private var lastSlowRefresh = Date.distantPast
     @ObservationIgnored private var hangTimer: Timer?
     @ObservationIgnored private var lowBatteryWarned: [String: Date] = [:]

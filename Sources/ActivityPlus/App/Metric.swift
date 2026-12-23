@@ -76,8 +76,9 @@ enum Metric: String, CaseIterable, Identifiable, Codable {
     /// What 100% of the bar means, so bars are comparable across rows.
     func scale(in snapshot: SystemSnapshot) -> Double {
         switch self {
-        case .cpu: Double(max(1, snapshot.cpu.perCore.count)) * 100
-        case .memory: Double(max(1, snapshot.memory.total))
+        // The busiest app fills the bar; the floor (one core, a tenth of the memory) keeps an idle Mac looking idle.
+        case .cpu: max(snapshot.apps.map(value).max() ?? 0, 100)
+        case .memory: max(snapshot.apps.map(value).max() ?? 0, Double(max(1, snapshot.memory.total)) / 10)
         case .gpu: 100
         case .disk, .network, .energy:
             max(snapshot.apps.map(value).max() ?? 1, 0.000_1)

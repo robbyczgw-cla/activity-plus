@@ -65,6 +65,7 @@ enum SnapshotRunner {
                     save(view, to: "\(dir)/\(page.replacingOccurrences(of: ":", with: "-")).png")
                 }
             }
+            if ProcessInfo.processInfo.environment["ACTIVITYPLUS_TEST_SEARCH"] != nil { await testSearch(to: dir) }
             let previousTab = UserDefaults.standard.string(forKey: "menuBarPanelTab")
             for tab in MenuBarPanel.Tab.allCases {
                 UserDefaults.standard.set(tab.rawValue, forKey: "menuBarPanelTab")
@@ -78,6 +79,10 @@ enum SnapshotRunner {
                 snapshotHosted(SettingsView(), size: NSSize(width: 640, height: 620), to: "\(dir)/settings-\(tab).png")
             }
             UserDefaults.standard.set(previousSettingsTab ?? "general", forKey: "settingsTab")
+            for step in 0..<3 {
+                snapshotHosted(WelcomeView(step: step) {}.background(.windowBackground), size: NSSize(width: 560, height: 470), to: "\(dir)/welcome-\(step + 1).png")
+            }
+            snapshotHosted(QuickSearchView {}.padding(30).background(.windowBackground), size: NSSize(width: 600, height: 480), to: "\(dir)/quicksearch.png")
             for dark in [false, true] {
                 if let png = ShareCard.pngData(Monitor.shared.snapshot, dark: dark) {
                     try? png.write(to: URL(fileURLWithPath: "\(dir)/sharecard-\(dark ? "dark" : "light").png"))
@@ -88,6 +93,31 @@ enum SnapshotRunner {
             WidgetSnapshots.render(to: dir)
             NSApp.terminate(nil)
         }
+    }
+
+    /// ACTIVITYPLUS_TEST_SEARCH=1 drives ⌘K with real key events sent to the window: type, arrow down, Return.
+    private static func testSearch(to dir: String) async {
+        guard let window = NSApp.windows.first(where: { $0.title == "Activity+" || $0.identifier?.rawValue.contains("main") == true }),
+              let view = window.contentView else { return }
+        func press(_ characters: String, code: UInt16) async {
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                windowNumber: window.windowNumber, context: nil, characters: characters,
+                                                charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code) { window.sendEvent(event) }
+            }
+            try? await Task.sleep(for: .milliseconds(150))
+        }
+        AppServices.shared.showsQuickSearch = true
+        try? await Task.sleep(for: .seconds(1))
+        for (character, code) in [("s", 1), ("t", 17), ("o", 31), ("r", 15)] { await press(character, code: UInt16(code)) }
+        save(view, to: "\(dir)/search-1-typed.png")
+        await press("\u{F701}", code: 125)
+        save(view, to: "\(dir)/search-2-down.png")
+        await press("\u{F700}", code: 126)
+        await press("\r", code: 36)
+        try? await Task.sleep(for: .seconds(1))
+        NSLog("search test: closed=%d page=%@", AppServices.shared.showsQuickSearch ? 0 : 1, window.title)
+        save(view, to: "\(dir)/search-3-return.png")
     }
 
     private static func film(to dir: String) async {

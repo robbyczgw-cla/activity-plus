@@ -21,9 +21,9 @@ struct WhatGrewCard: View {
                     Label {
                         Text("What grew since \(base.date, format: Self.dateFormat)")
                     } icon: {
-                        Image(systemName: "chart.line.uptrend.xyaxis")
+                        Image(systemName: "chart.line.uptrend.xyaxis").foregroundStyle(.blue)
                     }
-                    .appFont(.headline).foregroundStyle(.blue)
+                    .appFont(.headline)
                     Spacer()
                     if older.count > 1 {
                         Picker("Compare with", selection: Binding(get: { base.date }, set: { compareDate = $0 })) {

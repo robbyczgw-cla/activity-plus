@@ -31,14 +31,11 @@ enum OverviewCard: String, CaseIterable, Identifiable {
 
 struct OverviewView: View {
     @Environment(\.density) private var density
-    @Environment(\.uiScale) private var uiScale
     @Environment(Monitor.self) private var monitor
     @Environment(AppServices.self) private var services
     @Binding var selection: SidebarItem?
     @AppStorage("overviewCards") private var cardOrder = OverviewCard.defaultOrder
     @AppStorage("hiddenOverviewCards") private var hiddenCards = ""
-
-    private var columns: [GridItem] { [GridItem(.adaptive(minimum: 250 * uiScale, maximum: 420 * uiScale), spacing: density.grid)] }
 
     private var visible: [OverviewCard] {
         let hidden = Set(hiddenCards.split(separator: ",").map(String.init))
@@ -48,9 +45,11 @@ struct OverviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: density.space(18)) {
+                VerdictLine { selection = .diagnosis }
                 PrivacyBanner()
-                LazyVGrid(columns: columns, spacing: density.grid) {
-                    ForEach(visible.filter { $0 != .busiest && $0 != .insights }) { card in tile(card) }
+                let lanes = visible.compactMap(lane)
+                if !lanes.isEmpty {
+                    VitalsRecorder(lanes: lanes, times: monitor.history.times.values) { selection = $0 }
                 }
                 if visible.contains(.insights), !services.anomalies.isEmpty {
                     InsightsCard(anomalies: services.anomalies)
@@ -59,7 +58,7 @@ struct OverviewView: View {
                     Card {
                         CardHeader(title: "Busiest right now", systemImage: "flame", tint: .orange,
                                    trailing: String(localized: "\(monitor.snapshot.processCount) processes in \(monitor.snapshot.apps.count) apps"))
-                        AppListView(metric: .cpu, limit: 8)
+                        AppListView(metric: .cpu, limit: 6)
                     }
                 }
                 OverviewStatusCards()
@@ -68,98 +67,52 @@ struct OverviewView: View {
         }
     }
 
-    @ViewBuilder private func tile(_ card: OverviewCard) -> some View {
+    private func lane(_ card: OverviewCard) -> VitalsLane? {
         let s = monitor.snapshot
         let h = monitor.history
+        func percent(_ v: Double) -> String { Format.percent(v) }
         switch card {
         case .cpu:
-            button(.metric(.cpu)) {
-                CardHeader(title: "CPU", systemImage: "cpu", tint: Metric.cpu.tint, trailing: "Now")
-                BigNumber(text: Format.percent(s.cpu.total))
-                Sparkline(values: h.cpu.values, tint: Metric.cpu.tint, maxValue: 100).frame(height: 38)
-                StatLine(label: "User", value: Format.percent(s.cpu.user))
-                StatLine(label: "System", value: Format.percent(s.cpu.system))
-                StatLine(label: "Average (10 min)", value: Format.percent(h.cpu.average))
-            }
+            return VitalsLane(id: card.id, page: .metric(.cpu), title: card.title, symbol: Metric.cpu.systemImage, tint: Metric.cpu.tint,
+                              values: h.cpu.values, top: 100, current: percent(s.cpu.total), format: percent,
+                              details: [(String(localized: "Average"), percent(h.cpu.average)), (String(localized: "Peak"), percent(h.cpu.peak))])
         case .memory:
-            button(.metric(.memory)) {
-                CardHeader(title: "Memory", systemImage: "memorychip", tint: Metric.memory.tint,
-                           trailing: String(localized: "In use of \(Format.memory(s.memory.total))"))
-                HStack(alignment: .firstTextBaseline) {
-                    BigNumber(text: Format.memory(s.memory.used))
-                    Spacer()
-                    PressureBadge(pressure: s.memory.pressure)
-                }
-                Sparkline(values: h.memory.values, tint: Metric.memory.tint, maxValue: Double(s.memory.total)).frame(height: 38)
-                StatLine(label: "App", value: Format.memory(s.memory.app))
-                StatLine(label: "Wired", value: Format.memory(s.memory.wired))
-                StatLine(label: "Compressed", value: Format.memory(s.memory.compressed))
-            }
+            return VitalsLane(id: card.id, page: .metric(.memory), title: card.title, symbol: Metric.memory.systemImage, tint: Metric.memory.tint,
+                              values: h.memory.values, top: Double(s.memory.total), current: Format.memory(s.memory.used), format: { Format.memory(UInt64($0)) },
+                              details: [(String(localized: "Installed"), Format.memory(s.memory.total)), (String(localized: "Pressure"), s.memory.pressure.label)])
         case .gpu:
-            if let gpu = s.gpu {
-                button(.metric(.gpu)) {
-                    CardHeader(title: "GPU", systemImage: "square.stack.3d.up", tint: Metric.gpu.tint, trailing: gpu.name)
-                    BigNumber(text: Format.percent(gpu.utilization))
-                    Sparkline(values: h.gpu.values, tint: Metric.gpu.tint, maxValue: 100).frame(height: 38)
-                    StatLine(label: "Memory", value: Format.memory(gpu.memoryInUse))
-                    StatLine(label: "Average", value: Format.percent(h.gpu.average))
-                    StatLine(label: "Peak", value: Format.percent(h.gpu.peak))
-                }
-            }
+            guard let gpu = s.gpu else { return nil }
+            return VitalsLane(id: card.id, page: .metric(.gpu), title: card.title, symbol: Metric.gpu.systemImage, tint: Metric.gpu.tint,
+                              values: h.gpu.values, top: 100, current: percent(gpu.utilization), format: percent,
+                              details: [(String(localized: "Average"), percent(h.gpu.average)), (String(localized: "Memory"), Format.memory(gpu.memoryInUse))])
         case .disk:
-            button(.metric(.disk)) {
-                CardHeader(title: "Disk", systemImage: "internaldrive", tint: Metric.disk.tint,
-                           trailing: String(localized: "Free of \(Format.storage(s.disk.total))"))
-                BigNumber(text: Format.storage(s.disk.free))
-                Sparkline(values: zip(h.diskRead.values, h.diskWrite.values).map(+), tint: Metric.disk.tint).frame(height: 38)
-                StatLine(label: "Reading", value: Format.rate(s.disk.readRate))
-                StatLine(label: "Writing", value: Format.rate(s.disk.writeRate))
-                StatLine(label: "Written today", value: Format.storage(UInt64(max(services.today.diskWritten, Double(s.disk.writtenSinceLaunch)))))
-            }
+            return VitalsLane(id: card.id, page: .metric(.disk), title: card.title, symbol: Metric.disk.systemImage, tint: Metric.disk.tint,
+                              values: zip(h.diskRead.values, h.diskWrite.values).map(+), current: Format.rate(s.disk.readRate + s.disk.writeRate), format: Format.rate,
+                              details: [(String(localized: "Free"), Format.storage(s.disk.free)),
+                                        (String(localized: "Written today"), Format.storage(UInt64(max(services.today.diskWritten, Double(s.disk.writtenSinceLaunch)))))])
         case .network:
-            button(.metric(.network)) {
-                CardHeader(title: "Network", systemImage: "network", tint: Metric.network.tint, trailing: "Downloading")
-                BigNumber(text: Format.networkRate(s.network.inRate))
-                Sparkline(values: h.netIn.values, tint: Metric.network.tint).frame(height: 38)
-                StatLine(label: "Uploading", value: Format.networkRate(s.network.outRate))
-                StatLine(label: "Today", value: Format.storage(UInt64(max(services.today.received + services.today.sent,
-                                                                           Double(s.network.receivedSinceLaunch + s.network.sentSinceLaunch)))))
-                StatLine(label: "Last 7 days", value: Format.storage(UInt64(max(services.week.received + services.week.sent,
-                                                                                 Double(s.network.receivedSinceLaunch + s.network.sentSinceLaunch)))))
-            }
+            let since = Double(s.network.receivedSinceLaunch + s.network.sentSinceLaunch)
+            return VitalsLane(id: card.id, page: .metric(.network), title: card.title, symbol: Metric.network.systemImage, tint: Metric.network.tint,
+                              values: h.netIn.values, current: Format.networkRate(s.network.inRate), format: Format.networkRate,
+                              details: [(String(localized: "Uploading"), Format.networkRate(s.network.outRate)),
+                                        (String(localized: "Today"), Format.storage(UInt64(max(services.today.received + services.today.sent, since))))])
         case .battery:
-            if let battery = s.battery {
-                button(.battery) {
-                    CardHeader(title: "Battery", systemImage: BatteryView.symbol(for: battery), tint: .green,
-                               trailing: BatteryView.stateText(battery))
-                    BigNumber(text: Format.percent(battery.percent))
-                    Sparkline(values: h.battery.values, tint: .green, maxValue: 100).frame(height: 38)
-                    StatLine(label: "Remaining", value: battery.timeRemaining.map(Format.duration) ?? "–")
-                    StatLine(label: "Power draw", value: battery.systemPower.map(Format.watts) ?? "–")
-                    StatLine(label: "Health", value: battery.health.map { Format.percent($0) } ?? "–")
-                }
-            }
+            guard let battery = s.battery else { return nil }
+            return VitalsLane(id: card.id, page: .battery, title: card.title, symbol: BatteryView.symbol(for: battery), tint: .green,
+                              values: h.battery.values, top: 100, current: percent(battery.percent), format: percent,
+                              details: [battery.timeRemaining.map { (String(localized: "Remaining"), Format.duration($0)) }
+                                            ?? (String(localized: "Health"), battery.health.map { percent($0) } ?? "–"),
+                                        (String(localized: "Power draw"), battery.systemPower.map(Format.watts) ?? "–")])
         case .temperature:
-            if let temperature = s.sensors.cpuTemperature {
-                button(.sensors) {
-                    CardHeader(title: "Temperatures", systemImage: "thermometer.medium", tint: SensorsView.color(for: temperature),
-                               trailing: s.thermal.rawValue)
-                    BigNumber(text: Format.temperature(temperature))
-                    Sparkline(values: h.cpuTemperature.values, tint: SensorsView.color(for: temperature)).frame(height: 38)
-                    if let gpu = s.sensors.gpuTemperature { StatLine(label: "GPU", value: Format.temperature(gpu)) }
-                    ForEach(s.sensors.fans.prefix(2), id: \.name) { fan in
-                        StatLine(label: fan.name, value: String(localized: "\(Int(fan.rpm)) rpm"))
-                    }
-                }
-            }
+            guard let temperature = s.sensors.cpuTemperature else { return nil }
+            var details = [(label: String(localized: "GPU"), value: s.sensors.gpuTemperature.map { Format.temperature($0) } ?? "–")]
+            if let fan = s.sensors.fans.map(\.rpm).max() { details.append((String(localized: "Fans"), String(localized: "\(Int(fan)) rpm"))) }
+            return VitalsLane(id: card.id, page: .sensors, title: card.title, symbol: "thermometer.medium", tint: SensorsView.color(for: temperature),
+                              values: h.cpuTemperature.values, top: 110, current: Format.temperature(temperature), format: { Format.temperature($0) },
+                              details: details)
         case .insights, .busiest:
-            EmptyView()
+            return nil
         }
-    }
-
-    private func button<Content: View>(_ target: SidebarItem, @ViewBuilder content: () -> Content) -> some View {
-        Button { selection = target } label: { Card { content() } }
-            .buttonStyle(.plain)
     }
 }
 

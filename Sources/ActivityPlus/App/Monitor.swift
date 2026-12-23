@@ -25,6 +25,8 @@ struct Series: Sendable {
 
 /// Recent history kept in memory (the last ~10 minutes at the default interval).
 struct LiveHistory: Sendable {
+    /// When each sample was taken (seconds since the reference date).
+    var times = Series()
     var cpu = Series()
     var cpuUser = Series()
     var cpuSystem = Series()
@@ -187,6 +189,7 @@ final class Monitor {
         lastChargeSession = chargeTracker.lastSession
         guard snapshot.interval > 0 else { return }
 
+        history.times.append(snapshot.date.timeIntervalSinceReferenceDate)
         history.cpu.append(snapshot.cpu.total)
         history.cpuUser.append(snapshot.cpu.user)
         history.cpuSystem.append(snapshot.cpu.system)

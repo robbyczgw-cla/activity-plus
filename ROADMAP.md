@@ -73,6 +73,13 @@
 - USB & Thunderbolt topology tree (link speeds, current draw, bottleneck warnings) and dedicated external UPS status
 - Raycast extension (`raycast/`) on top of `aplus --json` and 24 read-only MCP tools
 
+**v0.7.0**
+- New Overview: a verdict in words and every reading on one shared time axis; pointing at a moment shows what all of them read then
+- ⌘K search for pages, apps and actions; ⌘1–9 for pages; three-step welcome on a new Mac
+- Shorter sidebar (related pages share tabs), calmer cards, figures and chart in one card, VoiceOver labels
+- About three quarters less CPU with the window open (15 % → 4 % on an M1 Max)
+- Fixed: memory kills were blamed on the largest app instead of the one macOS ended; "unusual" alerts for trifles; Wi-Fi counted as Ethernet on German Macs; untranslated texts and dialogs
+
 ## Next
 - [ ] CPU power: find a documented source (IOReport's CPU energy channels read 0 on macOS 27)
 - [ ] Privileged helper & daily-use checks (per-app volume, freeze detection, accessory batteries)

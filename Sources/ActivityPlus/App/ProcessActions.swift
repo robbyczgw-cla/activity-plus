@@ -52,6 +52,18 @@ enum ProcessActions {
             : .denied(String(localized: "macOS did not allow Activity+ to stop \(process.name) (pid \(String(process.pid)))."))
     }
 
+    /// Asks first, then quits; reports when macOS does not allow it.
+    @MainActor static func confirmAndQuit(_ app: AppGroup, force: Bool = false) {
+        let count = app.processes.count
+        guard Confirm.ask(force ? String(localized: "Force quit \(app.name)?") : String(localized: "Quit \(app.name)?"),
+                          String(localized: "\(count) processes will close.")
+                            + (force ? String(localized: " Unsaved changes will be lost.") : ""),
+                          button: force ? String(localized: "Force Quit") : String(localized: "Quit")) else { return }
+        if case .denied(let message) = quit(app, force: force) {
+            _ = Confirm.ask(String(localized: "Could not quit"), message, button: "OK", cancel: false)
+        }
+    }
+
     /// Signals the process only if it is still the one the user saw: pids get reused, and the
     /// confirmation dialog may have been open for a while.
     private static func signal(_ process: ProcessSample, force: Bool) -> Bool {
