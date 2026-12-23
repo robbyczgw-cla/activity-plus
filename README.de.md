@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://activityplus.xyz"><b>Website</b></a> &nbsp;·&nbsp;
   <a href="https://activityplus.xyz/#download"><b>Download</b></a> &nbsp;·&nbsp;
-  <a href="https://activityplus.xyz/assets/video/activityplus-trailer.mp4"><b>Film ansehen (1 Min.)</b></a> &nbsp;·&nbsp;
+  <a href="https://activityplus.xyz/assets/video/activityplus-0.7.mp4"><b>Film ansehen (36 s)</b></a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </p>
 
